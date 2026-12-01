@@ -15,6 +15,7 @@ from xlsxwriter.utility import xl_col_to_name, xl_rowcol_to_cell
 
 from ..assumptions import SOURCES, register_rows
 from ..checks import run_checks
+from ..syndication import lender_groups, syndicate
 
 NAVY, GREY = "#1F3864", "#F2F2F2"
 
@@ -321,7 +322,7 @@ def export_excel(r, path, scenario_df=None, sens_tables=None, sizing_df=None, st
         ws.write(4 + i, 0, k, f["bold"]); ws.write(4 + i, 1, v)
     ws.write(15, 0, "Sheets", f["bold"])
     for i, s in enumerate(["Inputs", "Drivers", "Source_Register", "Sources_Uses", "Annual_CF", "Debt_Quarterly", "Returns",
-                           "Quarterly_Model", "Scenarios", "Tornado", "Sensitivities", "Debt_Sizing", "Financing", "Checks"]):
+                           "Quarterly_Model", "Scenarios", "Tornado", "Sensitivities", "Debt_Sizing", "Financing", "Syndication", "Checks"]):
         ws.write_url(16 + i, 0, f"internal:'{s}'!A1", string=s)
     ws.set_column(0, 0, 38); ws.set_column(1, 1, 40)
 
@@ -398,6 +399,14 @@ def export_excel(r, path, scenario_df=None, sens_tables=None, sizing_df=None, st
         ws.write(0, 0, "Financing structure comparison", f["title"])
         _df(ws, structures_df, 2, 0, f)
         ws.set_column(0, 0, 42); ws.set_column(1, 14, 13)
+
+    ws = wb.add_worksheet("Syndication")
+    ws.write(0, 0, "Senior debt syndication (USD m) - ILLUSTRATIVE: generic lender labels, not the terms of any transaction", f["title"])
+    syn = syndicate(r.a, m["debt"])
+    row = _df(ws, lender_groups(syn).reset_index(), 2, 0, f, index=False) + 2
+    ws.write(row, 0, "By lender", f["bold"])
+    _df(ws, syn, row + 1, 0, f)
+    ws.set_column(0, 0, 42); ws.set_column(1, 3, 22); ws.set_column(4, 12, 13)
 
     ws = wb.add_worksheet("Checks")
     ws.write(0, 0, "Model integrity checks (Python engine)", f["title"])

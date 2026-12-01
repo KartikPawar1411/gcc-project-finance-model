@@ -252,3 +252,15 @@ def test_every_register_field_exists_and_sources_cited():
         for tag in re.findall(r"\[(S\d+)\]", basis):
             assert tag in ids, (f, tag)
     assert {c for *_x, c, _b in ASSUMPTION_REGISTER} <= {"PUBLIC", "BENCH", "ILLUS"}
+
+
+def test_syndication_ties_to_debt_and_upfront_fee(base):
+    from pfmodel.syndication import syndicate
+    d = syndicate(base.a, base.metrics["debt"])
+    assert d["final_hold"].sum() == pytest.approx(base.metrics["debt"])
+    assert d["underwritten"].sum() == pytest.approx(base.metrics["debt"])
+    for name, share, _ in base.a.tranches:
+        assert d.loc[d["tranche"] == name, "final_hold"].sum() == pytest.approx(share * base.metrics["debt"])
+    assert d["total_fee"].sum() == pytest.approx(base.uses["Upfront fee"])
+    assert (d.loc[d["role"] == "Participant", "final_hold"] <= 25.0 + 1e-9).all()
+    assert d.loc[d["role"] == "MLA", "fee_pct_of_hold"].min() > base.a.participant_fee

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from ..assumptions import SOURCES
+from ..syndication import lender_groups, syndicate
 
 DISCLAIMER = ("> **Hypothetical project.** Project Rimal is an illustrative case built for training and demonstration. "
               "Assumptions are benchmarked to public data (see the source register) but are not the terms of any "
@@ -66,6 +67,32 @@ def _transaction_table(r):
             ("LLCR / PLCR at COD", f"{x(m['llcr_at_cod'])} / {x(m['plcr_at_cod'])}"),
             ("DSRA", f"{a.dsra_quarters * 3} months forward debt service ({usd(m['dsra_initial'])} at COD)")]
     return md_table(pd.DataFrame(rows, columns=["Term", "Value"]).set_index("Term"))
+
+
+def syndication_section(r):
+    a, debt = r.a, r.metrics["debt"]
+    d = syndicate(a, debt); g = lender_groups(d)
+    mla = d[d["role"] == "MLA"]
+    if debt <= 0:
+        return "No senior debt in this case."
+    grp = d.groupby("group")["share_of_debt"].sum(); big = grp.idxmax()
+    return f"""The {usd(debt)} senior debt is underwritten by {len(mla)} mandated lead arrangers (MLAs) across the three
+tranches and sold down to {len(d) - len(mla)} participant banks, giving {len(d)} lenders at close. Lender names are
+generic: bank numbers, holds, tickets and fees are illustrative, not the terms of any transaction.
+
+{md_table(g.reset_index(), {'lenders': lambda v: f'{v:.0f}', 'final_hold': lambda v: f'{v:,.1f}', 'total_fee': lambda v: f'{v:,.2f}',
+                'share_of_debt': pct, 'fee_pct_of_hold': lambda v: pct(v, 2)}, index=False)}
+
+- **Fees.** The {pct(a.upfront_fee, 2)} upfront fee ({usd(d['total_fee'].sum(), 2)}) pays {pct(a.mla_participation_fee, 2)} on
+  MLA holds and {pct(a.participant_fee, 2)} on participant tickets; the remaining {usd(d['underwriting_fee'].sum(), 2)} is the
+  MLAs' underwriting fee, split by commitment. MLAs earn {pct(mla['fee_pct_of_hold'].min(), 2)}-{pct(mla['fee_pct_of_hold'].max(), 2)}
+  on their final hold. Commitment fees accrue to each lender pro-rata to its hold.
+- **Holds.** {'; '.join(f'{t} MLAs keep {pct(h, 0)} of their underwriting' for t, _g, _n, h, _t in a.syndication)}. The
+  largest single lender holds {pct(d['share_of_debt'].max())} of the debt, {'below' if d['share_of_debt'].max() < 1 / 3 else 'above'} the one-third needed to block a
+  two-thirds majority vote. By group, the {big} group holds {pct(grp.max())}, so it {'can' if grp.max() > 1 / 3 else 'cannot'}
+  block such a vote alone.
+- **Intercreditor.** All tranches rank pari passu under a common terms agreement with one security package; the
+  Islamic tranche needs an Ijara agent and the ECA tranche an ECA premium, which the model does not price."""
 
 
 def lender_memo(an):
@@ -196,7 +223,11 @@ The largest single downside to coverage is **{tor['delta_min_dscr'].idxmin()}**;
 | Sponsor support | Overrun and delay equity commitment until COD | Construction stresses fall on equity |
 | CPs | Independent energy yield (P50/P90), EPC LDs >= debt service, PPA review | Section 7 and 4 |
 
-## 11. Basis of preparation and limitations
+## 11. Syndication (illustrative)
+
+{syndication_section(r)}
+
+## 12. Basis of preparation and limitations
 
 Quarterly model, FC to PPA expiry, USD millions. Debt sized by sculpting to target DSCR subject to a gearing cap;
 circularities (IDC/fees/DSRA and interest tax shield) solved by iteration to < 1e-8. CIT uses

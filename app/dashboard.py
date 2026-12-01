@@ -13,6 +13,7 @@ from pfmodel.assumptions import BASE, SOURCES, register_rows
 from pfmodel.checks import run_checks
 from pfmodel.financing import compare_structures
 from pfmodel.model import run_model
+from pfmodel.syndication import lender_groups, syndicate
 from pfmodel.reporting.excel import export_excel
 from pfmodel.scenarios import scenario_table, tornado
 from pfmodel.sensitivity import debt_sizing_engine, standard_tables
@@ -202,6 +203,10 @@ with tabs[4]:
         f"{n} {s:.0%} ({adj * 1e4:+.0f} bp)" for n, s, adj in a.tranches))
     st.dataframe(A.loc[A["debt_closing"] > 1e-6, trc + [c for c in A.columns if c.startswith("debt_closing_")]]
                  .style.format("{:,.2f}"), width="stretch")
+    st.markdown("**Syndication** (illustrative lender groups and fees, not transaction terms)")
+    syn = syndicate(a, m["debt"])
+    st.dataframe(lender_groups(syn).style.format({"final_hold": "{:,.1f}", "total_fee": "{:,.2f}", "share_of_debt": "{:.1%}",
+                                                  "fee_pct_of_hold": "{:.2%}"}), width="stretch")
 
 with tabs[5]:
     h = heavy(a)

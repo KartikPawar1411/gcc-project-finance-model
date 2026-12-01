@@ -142,7 +142,32 @@ The largest single downside to coverage is **Lower PPA tariff -10% (bid stage)**
 | Sponsor support | Overrun and delay equity commitment until COD | Construction stresses fall on equity |
 | CPs | Independent energy yield (P50/P90), EPC LDs >= debt service, PPA review | Section 7 and 4 |
 
-## 11. Basis of preparation and limitations
+## 11. Syndication (illustrative)
+
+The USD 534.4m senior debt is underwritten by 9 mandated lead arrangers (MLAs) across the three
+tranches and sold down to 7 participant banks, giving 16 lenders at close. Lender names are
+generic: bank numbers, holds, tickets and fees are illustrative, not the terms of any transaction.
+
+| group | role | lenders | final_hold | total_fee | share_of_debt | fee_pct_of_hold |
+|---|---|---|---|---|---|---|
+| Saudi and international commercial banks | MLA | 4 | 160.3 | 2.44 | 30.0% | 1.52% |
+| Saudi and international commercial banks | Participant | 5 | 106.9 | 0.80 | 20.0% | 0.75% |
+| ECA-covered lenders | MLA | 2 | 160.3 | 2.10 | 30.0% | 1.31% |
+| Saudi Islamic banks | MLA | 3 | 80.2 | 1.14 | 15.0% | 1.42% |
+| Saudi Islamic banks | Participant | 2 | 26.7 | 0.20 | 5.0% | 0.75% |
+
+- **Fees.** The 1.25% upfront fee (USD 6.68m) pays 1.00% on
+  MLA holds and 0.75% on participant tickets; the remaining USD 1.67m is the
+  MLAs' underwriting fee, split by commitment. MLAs earn 1.31%-1.52%
+  on their final hold. Commitment fees accrue to each lender pro-rata to its hold.
+- **Holds.** Commercial banks MLAs keep 60% of their underwriting; ECA-covered MLAs keep 100% of their underwriting; Islamic (Ijara) MLAs keep 75% of their underwriting. The
+  largest single lender holds 15.0% of the debt, below the one-third needed to block a
+  two-thirds majority vote. By group, the Saudi and international commercial banks group holds 50.0%, so it can
+  block such a vote alone.
+- **Intercreditor.** All tranches rank pari passu under a common terms agreement with one security package; the
+  Islamic tranche needs an Ijara agent and the ECA tranche an ECA premium, which the model does not price.
+
+## 12. Basis of preparation and limitations
 
 Quarterly model, FC to PPA expiry, USD millions. Debt sized by sculpting to target DSCR subject to a gearing cap;
 circularities (IDC/fees/DSRA and interest tax shield) solved by iteration to < 1e-8. CIT uses

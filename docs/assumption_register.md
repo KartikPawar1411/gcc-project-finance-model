@@ -46,6 +46,9 @@ Generated from `pfmodel/assumptions.py`. PUBLIC = publicly reported fact; BENCH 
 | equity_funding | Equity funding order | - | pro_rata | ILLUS | Pro-rata in base; upfront and back-ended (debt first) options for comparison |
 | tranches | Senior tranches | share, margin adj. | (('Commercial banks', 0.5, 0.0), ('ECA-covered', 0.3, -0.001), ('Islamic (Ijara)', 0.2, 0.0015)) | ILLUS | Commercial / ECA-covered / Islamic split and pricing are illustrative; the weighted margin adjustment nets to zero |
 | margin_steps | Senior margin schedule | % | ((5, 0.01), (10, 0.0115), (15, 0.013), (99, 0.0145)) | ILLUS | 100-145 bps step-ups; GCC IPP margins are not publicly disclosed |
+| syndication | Syndication plan | MLAs, hold %, ticket | (('Commercial banks', 'Saudi and international commercial banks', 4, 0.6, 25.0), ('ECA-covered', 'ECA-covered lenders', 2, 1.0, 25.0), ('Islamic (Ijara)', 'Saudi Islamic banks', 3, 0.75, 15.0)) | ILLUS | MLAs underwrite each tranche equally and sell down to participants; bank numbers, holds and tickets are illustrative, not the terms of any transaction |
+| mla_participation_fee | MLA participation fee | % of hold | 0.01 | ILLUS | Paid out of the upfront fee; tiered fees are market convention but GCC IPP fee levels are not public |
+| participant_fee | Participant fee | % of ticket | 0.0075 | ILLUS | Paid out of the upfront fee; the residual is the MLAs' underwriting fee |
 | hedge_ratio | Interest-rate hedge ratio | % | 0.9 | ILLUS | Lenders typically require 75-100% hedging; post-close rate shocks hit only the unhedged share |
 | upfront_fee | Upfront fee | % of debt | 0.0125 | ILLUS | Market convention |
 | commitment_fee | Commitment fee | % undrawn p.a. | 0.004 | ILLUS | ~35% of margin |

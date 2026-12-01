@@ -37,7 +37,7 @@ Requires Python 3.11 or newer. It was developed on Python 3.15 for Windows.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m pytest                       # 55 tests
+.venv\Scripts\python -m pytest                       # 56 tests
 .venv\Scripts\python build_outputs.py                # Excel, memos, deck, CSVs -> outputs/
 .venv\Scripts\python -m streamlit run app/dashboard.py
 ```
@@ -67,7 +67,7 @@ r.annual   # annual reporting view
 | 5 | DSCR and LLCR analysis | Excel `Annual_CF`, `Debt_Quarterly`; analysis pack §3 |
 | 6 | Sponsor equity returns | Excel `Returns`; analysis pack §4 |
 | 7 | Scenarios and sensitivities | Excel `Scenarios`, `Tornado`, `Sensitivities`; analysis pack §5-8 |
-| 8 | Lender credit memo | `outputs/lender_credit_memo.md` |
+| 8 | Lender credit memo | `outputs/lender_credit_memo.md` (includes an illustrative syndication section) |
 | 9 | Sponsor IC memo | `outputs/sponsor_ic_memo.md` |
 | 10 | Financing structure recommendation | `outputs/financing_structure_recommendation.md` |
 | 11 | Presentation | `outputs/project_finance_presentation.pptx` (+ `.pdf`) |
@@ -96,6 +96,7 @@ gcc-project-finance-model/
 │   ├── scenarios.py            cases, single-factor stresses, tornado
 │   ├── sensitivity.py          2-D tables, debt-sizing engine, break-even solver
 │   ├── financing.py            capital-structure comparison
+│   ├── syndication.py          illustrative MLA underwriting, final holds, fees and lender groups
 │   ├── checks.py               26 integrity checks
 │   └── reporting/              analysis bundle, Excel, memos, PowerPoint
 ├── app/dashboard.py            Streamlit + Plotly dashboard
@@ -129,6 +130,11 @@ The full module diagram is in [docs/architecture.md](docs/architecture.md).
   Tax is paid in Q2 of the following year.
 - **Financial statements.** Income statement and balance sheet every quarter, balanced to zero. Distributions are
   dividends only up to retained earnings; the rest is a return of capital.
+- **Syndication (illustrative).** The USD 534m is underwritten by 9 MLAs across the three tranches and sold down to
+  7 participants (16 lenders). The 1.25% upfront fee pays tiered participation fees on final holds, and the residual is
+  the MLAs' underwriting fee; totals tie to the upfront fee in sources and uses. Shown in the lender memo, the
+  `Syndication` Excel sheet and the Financial statements tab. Lender names are generic and the terms are not from any
+  transaction.
 - **Options** (off or neutral in base): merchant tail after the PPA, grid curtailment with deemed-energy compensation,
   EPC delay LDs, equity-first or debt-first funding, 30/360 day count, straight-line tax depreciation.
 - **Returns.** Unlevered project IRR (pre- and post-tax) is shown separately from levered equity IRR, along with NPV,
@@ -143,7 +149,7 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
   PPA term; no negative balances or negative principal; dividends only out of retained earnings; PP&E fully
   depreciated; tranche interest = total interest; DSCR re-computation; NPV at IRR = 0; gearing within the cap;
   construction draws only before COD; convergence.
-- **55 pytest tests.** These include closed-form IRR answers, PV of debt service = debt, a hand calculation of year-1
+- **56 pytest tests.** These include closed-form IRR answers, syndication holds and fees tying to the debt and upfront fee, PV of debt service = debt, a hand calculation of year-1
   generation, CIT on the foreign share, the declining-balance and loss-cap rules, the zakat base floor and rate, tax
   paid in Q2, dividend classification, merchant tail, funding order, ACT/360, delay LDs, deemed energy, LLCR = DSCR
   for uncapped sculpting, and all 26 checks across every scenario, stress and financing structure in both the
@@ -169,7 +175,7 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 - **Tax is simplified.** The whole plant sits in one declining-balance pool at 25%. The 25% rate and the half-additions rule are
   confirmed [S16], but putting the whole plant in that group (no 5% buildings) needs tax advice; straight-line is an option. The
   zakat base leaves out the detailed adjustments in the zakat regulations, and advance CIT payments are not modelled.
-- **Tranches are pro-rata and pari passu.** They have no separate tenors, no ECA premium and no Islamic-structure
+- **Tranches are pro-rata and pari passu.** They have no separate tenors, no ECA premium (also left out of the syndication fees) and no Islamic-structure
   mechanics (Ijara rent is treated as interest).
 - **Back-ended equity has no LC cost**, and returns of capital are not split between share capital and shareholder loans.
 - **The merchant tail is a placeholder.** KSA has no merchant market, so it stands for an uncontracted extension at an

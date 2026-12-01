@@ -73,6 +73,12 @@ class Assumptions:
     equity_funding: str = "pro_rata"  # "pro_rata", "upfront" (equity first) or "backended" (debt first)
     tranches: tuple = (("Commercial banks", 0.50, 0.0), ("ECA-covered", 0.30, -0.0010),
                        ("Islamic (Ijara)", 0.20, 0.0015))   # (name, share, margin adjustment); pari passu, pro-rata
+    # (tranche, lender group, number of MLAs, MLA final hold as % of underwriting, max participant ticket USD m)
+    syndication: tuple = (("Commercial banks", "Saudi and international commercial banks", 4, 0.60, 25.0),
+                          ("ECA-covered", "ECA-covered lenders", 2, 1.00, 25.0),
+                          ("Islamic (Ijara)", "Saudi Islamic banks", 3, 0.75, 15.0))
+    mla_participation_fee: float = 0.0100   # on MLA final hold; the rest of the upfront fee is the arrangers' underwriting fee
+    participant_fee: float = 0.0075         # on participant tickets in general syndication
     hedge_ratio: float = 0.90         # share of debt swapped; only the unhedged share sees post-close rate moves
     margin_construction: float = 0.0100
     margin_steps: tuple = ((5, 0.0100), (10, 0.0115), (15, 0.0130), (99, 0.0145))  # (to op-year, margin)
@@ -165,6 +171,9 @@ ASSUMPTION_REGISTER = [
     ("equity_funding", "Equity funding order", "-", "ILLUS", "Pro-rata in base; upfront and back-ended (debt first) options for comparison"),
     ("tranches", "Senior tranches", "share, margin adj.", "ILLUS", "Commercial / ECA-covered / Islamic split and pricing are illustrative; the weighted margin adjustment nets to zero"),
     ("margin_steps", "Senior margin schedule", "%", "ILLUS", "100-145 bps step-ups; GCC IPP margins are not publicly disclosed"),
+    ("syndication", "Syndication plan", "MLAs, hold %, ticket", "ILLUS", "MLAs underwrite each tranche equally and sell down to participants; bank numbers, holds and tickets are illustrative, not the terms of any transaction"),
+    ("mla_participation_fee", "MLA participation fee", "% of hold", "ILLUS", "Paid out of the upfront fee; tiered fees are market convention but GCC IPP fee levels are not public"),
+    ("participant_fee", "Participant fee", "% of ticket", "ILLUS", "Paid out of the upfront fee; the residual is the MLAs' underwriting fee"),
     ("hedge_ratio", "Interest-rate hedge ratio", "%", "ILLUS", "Lenders typically require 75-100% hedging; post-close rate shocks hit only the unhedged share"),
     ("upfront_fee", "Upfront fee", "% of debt", "ILLUS", "Market convention"),
     ("commitment_fee", "Commitment fee", "% undrawn p.a.", "ILLUS", "~35% of margin"),
