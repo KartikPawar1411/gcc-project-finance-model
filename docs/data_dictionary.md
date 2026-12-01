@@ -12,9 +12,10 @@ contributions and positive for distributions.
 | `year` | year | Calendar year | timeline |
 | `phase` | text | `Construction` before actual COD, `Operations` after | timeline |
 | `op_year` | # | Operating year from actual COD (0 in construction) | timeline |
-| `generation_gwh` | GWh | MWp x specific yield x seasonality x availability x generation factor x degradation | revenue |
-| `tariff_usd_mwh` | USD/MWh | Applied PPA tariff (x tariff factor, escalation) | revenue |
-| `revenue` | USD m | generation x tariff | revenue |
+| `generation_gwh` | GWh | Delivered energy: MWp x specific yield x seasonality x availability x generation factor x degradation x (1 - curtailment) | revenue |
+| `curtailed_gwh` | GWh | Energy curtailed by the grid operator | revenue |
+| `tariff_usd_mwh` | USD/MWh | PPA tariff (x tariff factor, escalation); merchant price after PPA expiry | revenue |
+| `revenue` | USD m | (delivered + curtailed x deemed-energy share) x tariff | revenue |
 | `opex_oandm` | USD m | O&M contract, USD/kWac/yr x MWac, inflated | opex |
 | `opex_insurance` | USD m | % of EPC, inflated | opex |
 | `opex_land_lease` | USD m | Land lease, inflated | opex |
@@ -29,19 +30,26 @@ contributions and positive for distributions.
 | `mra_contribution` | USD m | Maintenance reserve account accrual (charged to CFADS) | opex |
 | `mra_balance` | USD m | Cumulative MRA contributions - spend | model |
 | `maintenance_capex` | USD m | sustaining_capex + mra_contribution (CFADS charge) | model |
-| `tax_depreciation` | USD m | Straight-line on capitalised cost (excl. DSRA and WC) from COD | tax |
+| `tax_depreciation` | USD m | Declining balance (one pool, annual) on capitalised cost net of LDs; residual written off at end of life. Straight-line option | tax |
 | `interest_ops` | USD m | Senior interest in operations (tax-deductible) | debt |
-| `taxable_income` | USD m | ebitda - tax_depreciation - interest_ops (before loss relief) | tax |
-| `tax_paid` | USD m | Annual CIT (foreign share) + zakat (Saudi share) after 25%-capped loss relief, spread over the year's operating quarters | tax |
+| `taxable_income` | USD m | ebitda - maintenance_expense - tax_depreciation - interest_ops (before loss relief) | tax |
+| `profit_before_tax` | USD m | ebitda - maintenance_expense - book_depreciation - interest_ops (zakat basis) | tax |
+| `cit` | USD m | Foreign share x 20% x (taxable income - losses used, capped at 25% of the year's profit); spread over operating quarters | tax |
+| `zakat_base` | USD m | Annual base: max(profit + opening net current assets, profit, 0) | tax |
+| `zakat` | USD m | Saudi share x zakat rate x zakat base | tax |
+| `tax_accrued` | USD m | cit + zakat | tax |
+| `tax_paid` | USD m | Year's accrued tax paid in Q2 of the following year (final year in the last quarter); or as accrued if the lag is off | tax |
+| `tax_payable` | USD m | Cumulative tax_accrued - tax_paid | tax |
 | `cfads` | USD m | ebitda - tax_paid - change_in_wc - maintenance_capex | cfads |
 | `capex_spend` | USD m | Hard + soft construction cost (S-curve, incl. overrun) | construction |
 | `idc` | USD m | Interest during construction (capitalised, funded by draws) | construction |
 | `commitment_fee` | USD m | Fee on undrawn commitment | construction |
 | `upfront_fee` | USD m | Arrangement fee at financial close | construction |
 | `dsra_initial_funding` | USD m | DSRA funded in the last construction quarter | construction |
-| `debt_draw` | USD m | Senior debt draw (pro rata with equity) | construction |
+| `delay_lds` | USD m | EPC delay liquidated damages received in the last construction quarter (a construction source) | construction |
+| `debt_draw` | USD m | Senior debt draw (pro rata, equity first or debt first, per `equity_funding`) | construction |
 | `equity_contribution` | USD m | Sponsor equity contribution | construction |
-| `rate_all_in_annual` | % | Swap rate + shock (+ unhedged share only, post-close) + margin | debt |
+| `rate_all_in_annual` | % | Swap rate + shock (+ unhedged share only, post-close) + margin + weighted tranche adjustment; quarterly rate = annual x day-count year fraction | debt |
 | `debt_opening` | USD m | Opening balance (incl. any refinancing draw that quarter) | debt |
 | `refi_draw` | USD m | Increase in debt at refinancing (new amount - balance refinanced) | debt |
 | `debt_drawdown` | USD m | Construction draws (same as `debt_draw`, zero in operations) | debt |
@@ -49,6 +57,8 @@ contributions and positive for distributions.
 | `principal` | USD m | Debt service - interest (sculpted) or fixed profile (stress) | debt |
 | `debt_closing` | USD m | opening + drawdown - principal | debt |
 | `debt_service` | USD m | interest + principal in operations | debt |
+| `interest_<tranche>` | USD m | Tranche share x opening balance x (all-in rate + tranche margin adjustment - weighted adjustment) | debt |
+| `debt_closing_<tranche>` | USD m | Tranche share x closing balance (pari passu, pro-rata) | debt |
 | `dscr` | x | cfads / debt_service | debt |
 | `llcr` | x | PV(CFADS to final maturity, at debt rate) / opening balance | debt |
 | `plcr` | x | PV(CFADS to PPA expiry, at debt rate) / opening balance | debt |
@@ -67,14 +77,28 @@ contributions and positive for distributions.
 | `distribution` | USD m | Cash paid to equity (incl. refinancing proceeds) | waterfall |
 | `refi_proceeds` | USD m | Net refinancing proceeds to equity | model |
 | `equity_cf` | USD m | -equity_contribution + distribution - sponsor_cure | returns |
-| `project_cf_pre_tax` | USD m | -capex_spend + ebitda - change in WC - maintenance (unlevered, pre-tax) | returns |
-| `project_cf_post_tax` | USD m | -capex_spend + cfads_unlevered | returns |
+| `project_cf_pre_tax` | USD m | -capex_spend + delay LDs + ebitda - change in WC - maintenance (unlevered, pre-tax) | returns |
+| `project_cf_post_tax` | USD m | -capex_spend + delay LDs + cfads_unlevered | returns |
 | `cfads_unlevered` | USD m | CFADS with tax computed without interest deductions | model |
+| `maintenance_expense` | USD m | sustaining_capex + inverter_replacement (expensed when incurred) | model |
+| `book_depreciation` | USD m | Straight-line over the operating life to the end of the model | tax |
+| `refi_fee` | USD m | Refinancing fee, expensed when refinancing closes | model |
+| `net_income` | USD m | ebitda - maintenance_expense - book_depreciation - interest_ops - refi_fee - tax_accrued | model |
+| `dividends` | USD m | Part of each distribution covered by retained earnings | model |
+| `capital_return` | USD m | distribution - dividends (return of share capital / shareholder loans) | model |
+| `ppe_net` | USD m | Capitalised cost (capex + IDC + fees - delay LDs) - cumulative book depreciation | model |
+| `cash_and_reserves` | USD m | DSRA + lock-up account + MRA + initial-WC cash held at COD | model |
+| `total_assets` | USD m | ppe_net + working_capital + cash_and_reserves | model |
+| `share_capital` | USD m | Cumulative equity contributions + cures - capital returns | model |
+| `retained_earnings` | USD m | Cumulative net income - dividends | model |
+| `total_liabilities_and_equity` | USD m | debt_closing + tax_payable + share_capital + retained_earnings | model |
+| `bs_check` | USD m | total_assets - total_liabilities_and_equity (zero in every quarter) | model |
 
 ## Annual view (`Result.annual`, Excel `Annual_CF`)
 
-Flows are calendar-year sums of the quarterly columns. Balances (`debt_closing`, `dsra_close`, `lockup_close`,
-`working_capital`, `mra_balance`, `dsra_target`) are year-end; `debt_opening` is prior year-end; `tariff_usd_mwh` is the
+Flows are calendar-year sums of the quarterly columns. Balances (`debt_closing` and tranche balances, `dsra_close`,
+`lockup_close`, `working_capital`, `mra_balance`, `dsra_target`, `tax_payable`, and every balance-sheet line) are year-end;
+`zakat_base` is the year's base; `debt_opening` is prior year-end; `tariff_usd_mwh` is the
 realised average (revenue / generation); `dscr` = annual CFADS / annual debt service; `llcr`/`plcr` are at the start of the year.
 
 ## Metrics (`Result.metrics`)
@@ -82,7 +106,7 @@ realised average (revenue / generation); `dscr` = annual CFADS / annual debt ser
 | Key | Definition |
 |---|---|
 | `total_uses`, `debt`, `equity` | Sources and uses totals |
-| `gearing`, `debt_to_equity` | debt / total uses; debt / equity |
+| `gearing`, `debt_to_equity` | debt / funded uses (total uses less delay LDs); debt / equity |
 | `dscr_debt_capacity` | PV of CFADS / target DSCR over the tenor (before gearing cap) |
 | `binding_constraint` | `DSCR`, `Gearing` or `Fixed (stress)` |
 | `min_dscr`, `avg_dscr` | Quarterly DSCR over the repayment period |
@@ -97,3 +121,7 @@ realised average (revenue / generation); `dscr` = annual CFADS / annual debt ser
 | `year1_*` | First calendar year of operations |
 | `refinanced`, `refi_proceeds` | Refinancing outcome |
 | `cost_per_kwac` | Total uses / MWac (USD/kWac) |
+| `delay_lds` | EPC delay LDs received |
+| `cit_total`, `zakat_total` | Life-of-project CIT and zakat |
+| `total_dividends`, `total_capital_return` | Split of distributions between dividends and return of capital |
+| `min_share_capital`, `max_bs_diff` | Balance-sheet diagnostics |

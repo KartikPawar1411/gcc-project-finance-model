@@ -130,10 +130,13 @@ These are diligence items, not model outputs.
 * **Cost overrun +15%** (base debt held, overrun equity-funded): min DSCR {x(fx.loc['Construction cost overrun +15%', 'min_dscr'])}
   (lenders unaffected), equity IRR falls to {pct(fx.loc['Construction cost overrun +15%', 'equity_irr'])}. Requires a
   sponsor equity commitment for overruns (standby equity / contingent equity LC).
-* **Construction delay +2 quarters**: min DSCR {x(fx.loc['Construction delay +2 quarters', 'min_dscr'])}.
-  **Grid / COD delay +2 quarters**: min DSCR {x(fx.loc['Delayed COD (grid) +2 quarters', 'min_dscr'])}. Because the PPA term
-  runs from scheduled COD, every quarter of delay is lost revenue; delay LDs from the EPC contractor (not modelled)
-  should cover at least scheduled debt service and fixed costs.
+* **Construction delay +2 quarters** (contractor delay, EPC delay LDs of {usd(a.delay_ld_usd_m_per_q)} per quarter,
+  capped at {pct(a.ld_cap_pct_epc, 0)} of EPC, received at COD): min DSCR {x(fx.loc['Construction delay +2 quarters (EPC LDs paid)', 'min_dscr'])}, equity IRR
+  {pct(fx.loc['Construction delay +2 quarters (EPC LDs paid)', 'equity_irr'])}. **Grid / COD delay +2 quarters** (no LDs, as the EPC contractor is not liable):
+  min DSCR {x(fx.loc['Delayed COD (grid) +2 quarters', 'min_dscr'])}, equity IRR
+  {pct(fx.loc['Delayed COD (grid) +2 quarters', 'equity_irr'])}. Because the PPA term runs from scheduled COD, every
+  quarter of delay is revenue lost at the end of the term; LDs arrive at COD, so in present-value terms they can more than
+  offset it. The real protection depends on the LD rate and cap in the EPC contract and on any deemed-COD relief in the PPA.
 
 ## 6. Operating risk
 
@@ -195,8 +198,12 @@ The largest single downside to coverage is **{tor['delta_min_dscr'].idxmin()}**;
 ## 11. Basis of preparation and limitations
 
 Quarterly model, FC to PPA expiry, USD millions. Debt sized by sculpting to target DSCR subject to a gearing cap;
-circularities (IDC/fees/DSRA and interest tax shield) solved by iteration to < 1e-8. Zakat is simplified to a rate on
-taxable income; tax paid in the year it accrues; no terminal value after PPA expiry; no merchant tail. All
+circularities (IDC/fees/DSRA and interest tax shield) solved by iteration to < 1e-8. CIT uses
+{a.tax_depreciation_method} tax depreciation with the 25% loss-utilisation cap; zakat uses a simplified balance-sheet base
+(net profit + opening net current assets); tax is paid {'in Q2 of the following year' if a.tax_payment_lag else 'as it accrues'}.
+Interest accrues on a {a.day_count.upper()} basis. {'No merchant tail after PPA expiry.' if not a.merchant_tail_years else
+f'A {a.merchant_tail_years}-year merchant tail at USD {a.merchant_price_usd_mwh:.2f}/MWh follows PPA expiry (not counted in debt sizing).'}
+The balance sheet balances in every quarter (max difference {m['max_bs_diff']:.1e}). All
 {sum(c['passed'] for c in an['checks'])}/{len(an['checks'])} model integrity checks pass.
 """
 
@@ -256,6 +263,11 @@ Debt : equity {m['debt_to_equity']:.2f} : 1. The {pct(a.max_gearing, 0)} gearing
 DSCR target: CFADS would support {usd(m['dscr_debt_capacity'])} of debt, {usd(m['dscr_debt_capacity'] - m['debt'])} more
 than is raised.
 
+Of {usd(m['total_distributions'])} distributed over the life, {usd(m['total_dividends'])} can be paid as dividends
+out of retained earnings and {usd(m['total_capital_return'])} has to go back as a return of capital, because book
+depreciation and early interest hold accounting profit below cash flow. The shareholder agreement needs a
+capital-reduction route or shareholder loans so that this cash is not trapped.
+
 ## 4. Scenario returns (debt re-sized to each case)
 
 {md_table(cases, {'total_uses': lambda v: f'{v:,.1f}', 'debt': lambda v: f'{v:,.1f}', 'gearing': pct,
@@ -277,8 +289,13 @@ A {pct(be['Capex overrun for equity IRR = 0%'])} capex overrun would take the eq
 * **Higher leverage** (1.15x / 24 years / 85% cap): equity IRR {pct(aggr['equity_irr'], 2)} - only if lenders accept it.
 * **Capex and yield**: each 5% EPC saving is worth ~{pct(abs(an['elasticity'].set_index('input').loc['epc_usd_m', 'high']) / 2, 2)}
   of IRR; each 1% of extra yield is worth about as much as 1% of tariff.
-* **Outside the model**: development premium, EPC/O&M margins for integrated sponsors, and any post-PPA
-  value (the model assumes zero terminal value).
+* **Post-PPA value**: a 5-year extension or merchant tail at USD {a.merchant_price_usd_mwh:.2f}/MWh lifts the equity IRR
+  to {pct(an['levers']['merchant_tail']['equity_irr'], 2)}. The base case gives it no value, because KSA has no merchant
+  market and an extension is not contracted.
+* **Tax depreciation**: the base uses declining balance at {pct(a.tax_depreciation_rate, 0)}, which front-loads losses
+  that the 25% utilisation cap then defers; straight-line would give {pct(an['levers']['straight_line_tax']['equity_irr'], 2)}.
+  The asset-group allocation needs tax advice.
+* **Outside the model**: development premium and EPC/O&M margins for integrated sponsors.
 
 ## 7. Financing recommendation
 
@@ -335,6 +352,11 @@ def analysis_pack(an):
     sens_md = "\n\n".join(f"### {t}\n\n" + md_table(df, {"*": (pct if "IRR" in t else x if t.startswith("Min DSCR") else f1)})
                           for t, df in an["sens"].items())
     be = pd.DataFrame({"Value": an["breakevens"]})
+    fin = ops[["profit_before_tax", "cit", "zakat", "tax_paid", "net_income", "dividends", "capital_return",
+               "total_assets", "debt_closing", "share_capital", "retained_earnings", "bs_check"]]
+    tr = pd.DataFrame([{"tranche": n, "share": s, "margin_adj_bp": adj * 1e4,
+                        "debt": s * m["debt"], "interest_ops": A[f"interest_{n.split()[0].lower()}"][A["revenue"] > 0].sum()}
+                       for n, s, adj in a.tranches]).set_index("tranche")
     return f"""# Analysis Pack - {a.project_name}
 
 {DISCLAIMER}
@@ -379,6 +401,19 @@ uniformly, so the DSCR is flat at {x(m['min_dscr'])}.
 | Equity multiple | {x(m['equity_multiple'])} |
 | Payback (years from FC) | {m['equity_payback_years_from_fc']:.2f} |
 | Average cash-on-cash yield | {pct(m['avg_cash_yield'])} |
+
+### Tax, dividend capacity and balance sheet (annual, operations)
+
+{md_table(fin, {'*': f1, 'bs_check': lambda v: f'{v:.1e}'})}
+
+CIT {usd(m['cit_total'])} and zakat {usd(m['zakat_total'])} over the project life. Distributions are paid as
+dividends only out of retained earnings; the excess ({usd(m['total_capital_return'])} of {usd(m['total_distributions'])})
+is classified as a return of share capital (or shareholder-loan repayment), so it needs a capital-reduction
+mechanism in the shareholder agreement.
+
+### Senior debt tranches (pari passu, drawn and repaid pro-rata)
+
+{md_table(tr, {'share': pct, 'margin_adj_bp': lambda v: f'{v:+.0f}', 'debt': f1, 'interest_ops': f1})}
 
 ## 5. Scenario analysis
 

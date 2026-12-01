@@ -72,8 +72,18 @@ def run_checks(r):
         f"min {mra.min():.2e}, final {mra.iloc[-1]:.2e}")
     add("Gearing within limit", m["gearing"] <= a.max_gearing + 1e-9 or m["binding_constraint"] == "Fixed (stress)",
         f"{m['gearing']:.2%} vs {a.max_gearing:.0%}")
-    add("Debt maturity within PPA term", q["debt_service"].iloc[-1] <= TOL or
-        abs(q["debt_closing"].iloc[-1]) < TOL, "")
+    ppa_end = r.extra["timeline"].ppa_end
+    add("Debt repaid within PPA term", q["debt_closing"].iloc[ppa_end - 1:].abs().max() < TOL,
+        f"balance at PPA expiry {q['debt_closing'].iloc[ppa_end - 1]:.2e}")
+    add("Balance sheet balances (assets = liabilities + equity)", q["bs_check"].abs().max() < TOL,
+        f"max diff {q['bs_check'].abs().max():.2e}")
+    tp = q["tax_payable"]
+    add("Tax payable never negative and settled at end", (tp > -TOL).all() and abs(tp.iloc[-1]) < TOL,
+        f"final {tp.iloc[-1]:.2e}")
+    add("Dividends only out of retained earnings", (q.loc[q["dividends"] > 1e-9, "retained_earnings"] > -TOL).all(), "")
+    add("PP&E fully depreciated at end of life", abs(q["ppe_net"].iloc[-1]) < TOL, f"final {q['ppe_net'].iloc[-1]:.2e}")
+    tr = q[[c for c in q.columns if c.startswith("interest_") and c != "interest_ops"]].sum(axis=1)
+    add("Tranche interest sums to total interest", (tr - q["interest"]).abs().max() < TOL, "")
     add("Circularity converged", r.iterations < 200, f"{r.iterations} iterations")
     add("Construction draws only before COD", q.loc[ops, "debt_draw"].abs().max() < TOL and
         q.loc[ops, "equity_contribution"].abs().max() < TOL, "")

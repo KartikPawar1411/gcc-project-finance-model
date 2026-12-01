@@ -20,7 +20,7 @@ CASES = {
 
 STRESSES = {
     "Construction cost overrun +15%": dict(capex_overrun=0.15),
-    "Construction delay +2 quarters": dict(construction_delay_q=2),
+    "Construction delay +2 quarters (EPC LDs paid)": dict(construction_delay_q=2),
     "Lower generation -7% (P90-type)": dict(generation_factor=0.93),
     "Higher opex +20%": dict(opex_factor=1.20),
     "Lower PPA tariff -10% (bid stage)": dict(tariff_factor=0.90),
@@ -28,6 +28,7 @@ STRESSES = {
     "Higher degradation 0.8%/yr": dict(degradation=0.008),
     "Lower availability 97%": dict(availability=0.97),
     "Delayed COD (grid) +2 quarters": dict(cod_delay_q=2),
+    "Grid curtailment 5%, no deemed energy": dict(curtailment_pct=0.05, deemed_energy_share=0.0),
 }
 
 KEYS = ["total_uses", "debt", "dscr_debt_capacity", "gearing", "year1_cfads", "min_dscr", "avg_dscr",

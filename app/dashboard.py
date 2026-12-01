@@ -41,6 +41,16 @@ with sb.expander("Financing", True):
     gear = st.slider("Max gearing", 0.0, 0.90, BASE.max_gearing, 0.01)
     hedge = st.slider("Hedge ratio", 0.0, 1.0, BASE.hedge_ratio, 0.05)
     refi = st.checkbox("Refinance in operating year 5", BASE.refinance)
+with sb.expander("Tax, funding and contract terms"):
+    dep_m = st.selectbox("Tax depreciation", ["declining", "straight"], 0)
+    lag = st.checkbox("Pay tax in Q2 of following year", BASE.tax_payment_lag)
+    dc = st.selectbox("Day count", ["act/360", "30/360"], 0)
+    eqf = st.selectbox("Equity funding", ["pro_rata", "upfront", "backended"], 0)
+    tail = st.slider("Merchant tail after PPA (years)", 0, 10, BASE.merchant_tail_years)
+    mprice = st.number_input("Post-PPA price (USD/MWh)", 0.0, 40.0, BASE.merchant_price_usd_mwh, 0.25)
+    curt = st.slider("Grid curtailment (%)", 0.0, 15.0, BASE.curtailment_pct * 100, 0.5) / 100
+    deemed = st.slider("Curtailment paid as deemed energy (%)", 0, 100, int(BASE.deemed_energy_share * 100), 5) / 100
+    ld = st.number_input("EPC delay LDs (USD m per quarter)", 0.0, 30.0, BASE.delay_ld_usd_m_per_q, 0.5)
 with sb.expander("Stress levers"):
     overrun = st.slider("Capex overrun (%)", -20, 40, 0, 1) / 100
     delay = st.slider("Construction delay (quarters)", 0, 6, 0)
@@ -53,7 +63,10 @@ a = BASE.with_(tariff_usd_mwh=tariff, specific_yield_kwh_kwp=yld, availability=a
                margin_construction=BASE.margin_construction + m_shift,
                margin_steps=tuple((t, v + m_shift) for t, v in BASE.margin_steps), target_dscr=dscr,
                debt_tenor_years=tenor, max_gearing=gear, hedge_ratio=hedge, refinance=refi, capex_overrun=overrun,
-               construction_delay_q=delay, cod_delay_q=cod_delay, generation_factor=genf, opex_factor=opf)
+               construction_delay_q=delay, cod_delay_q=cod_delay, generation_factor=genf, opex_factor=opf,
+               tax_depreciation_method=dep_m, tax_payment_lag=lag, day_count=dc, equity_funding=eqf,
+               merchant_tail_years=tail, merchant_price_usd_mwh=mprice, curtailment_pct=curt, deemed_energy_share=deemed,
+               delay_ld_usd_m_per_q=ld)
 
 
 @st.cache_data(show_spinner=False)
@@ -100,8 +113,8 @@ k[4].metric("Equity IRR", f"{m['equity_irr']:.2%}" if pd.notna(m["equity_irr"]) 
             f"{(m['equity_irr'] - a.cost_of_equity) * 100:+.2f}pp vs {a.cost_of_equity:.0%} hurdle" if pd.notna(m["equity_irr"]) else "")
 k[5].metric("Equity multiple", f"{m['equity_multiple']:.2f}x", f"payback {m['equity_payback_years_from_fc']:.1f} yrs", delta_color="off")
 
-tabs = st.tabs(["Sources & uses", "Operations", "Debt & coverage", "Returns", "Scenarios", "Sensitivities",
-                "Debt sizing", "Financing", "Checks", "Data & export"])
+tabs = st.tabs(["Sources & uses", "Operations", "Debt & coverage", "Returns", "Financial statements", "Scenarios",
+                "Sensitivities", "Debt sizing", "Financing", "Checks", "Data & export"])
 
 with tabs[0]:
     c1, c2 = st.columns(2)
@@ -168,6 +181,29 @@ with tabs[3]:
                                                 marker_color=TEAL)), "Cash-on-cash yield on equity", ".0%"), width="stretch")
 
 with tabs[4]:
+    c1, c2 = st.columns(2)
+    ay = [str(y) for y in A.index]
+    fig = go.Figure([go.Bar(x=ay, y=A["net_income"], name="Net income", marker_color=TEAL),
+                     go.Bar(x=ay, y=A["dividends"], name="Dividends", marker_color=NAVY),
+                     go.Bar(x=ay, y=A["capital_return"], name="Return of capital", marker_color=LIGHT)])
+    c1.plotly_chart(fig_layout(fig, "Net income and distributions (USD m)"), width="stretch")
+    fig = go.Figure([go.Scatter(x=ay, y=A[c], name=n, stackgroup="a") for c, n in
+                     [("ppe_net", "PP&E"), ("working_capital", "Working capital"), ("cash_and_reserves", "Cash & reserves")]] +
+                    [go.Scatter(x=ay, y=A["debt_closing"], name="Senior debt", line=dict(color=RED, width=3))])
+    c2.plotly_chart(fig_layout(fig, "Balance sheet: assets vs senior debt (USD m, year end)"), width="stretch")
+    st.caption(f"CIT USD {m['cit_total']:,.1f}m and zakat USD {m['zakat_total']:,.1f}m over the life. Balance sheet "
+               f"max difference {m['max_bs_diff']:.1e}.")
+    st.dataframe(A[["revenue", "ebitda", "maintenance_expense", "book_depreciation", "interest_ops", "profit_before_tax",
+                    "cit", "zakat", "tax_accrued", "tax_paid", "net_income", "dividends", "capital_return", "ppe_net",
+                    "cash_and_reserves", "debt_closing", "tax_payable", "share_capital", "retained_earnings", "bs_check"]]
+                 .style.format("{:,.2f}"), width="stretch")
+    trc = [c for c in A.columns if c.startswith("interest_") and c != "interest_ops"]
+    st.markdown("**Senior tranches** (pari passu, pro-rata): " + ", ".join(
+        f"{n} {s:.0%} ({adj * 1e4:+.0f} bp)" for n, s, adj in a.tranches))
+    st.dataframe(A.loc[A["debt_closing"] > 1e-6, trc + [c for c in A.columns if c.startswith("debt_closing_")]]
+                 .style.format("{:,.2f}"), width="stretch")
+
+with tabs[5]:
     h = heavy(a)
     sc = h["scen"]
     st.markdown("**Re-sized** = debt re-sculpted to the stressed case (pre-close, max debt capacity). "
@@ -182,7 +218,7 @@ with tabs[4]:
     c2.plotly_chart(fig_layout(go.Figure(go.Bar(y=tor.index, x=tor["min_dscr"], orientation="h", marker_color=TEAL)),
                                "Min DSCR under each stress (x), debt held"), width="stretch")
 
-with tabs[5]:
+with tabs[6]:
     h = heavy(a)
     name = st.selectbox("Table", list(h["sens"]))
     t = h["sens"][name]
@@ -192,7 +228,7 @@ with tabs[5]:
                                texttemplate="%{text}"))
     st.plotly_chart(fig_layout(fig, name), width="stretch")
 
-with tabs[6]:
+with tabs[7]:
     h = heavy(a)
     sz = h["sizing"]
     piv = sz.pivot(index="target_dscr", columns="tenor_years", values="debt")
@@ -203,17 +239,17 @@ with tabs[6]:
                                   "llcr_at_cod": "{:.2f}", "avg_debt_service": "{:,.1f}", "equity": "{:,.1f}", "equity_irr": "{:.2%}"}),
                  width="stretch")
 
-with tabs[7]:
+with tabs[8]:
     h = heavy(a)
     st.dataframe(h["structures"].style.format({"debt": "{:,.1f}", "equity": "{:,.1f}", "gearing": "{:.1%}", "min_dscr": "{:.2f}",
                                                "llcr_at_cod": "{:.2f}", "tenor": "{:.1f}", "equity_irr": "{:.2%}",
                                                "equity_multiple": "{:.2f}", "equity_npv": "{:,.1f}", "payback": "{:.2f}",
                                                "refi_proceeds": "{:,.1f}"}, na_rep="-"), width="stretch")
 
-with tabs[8]:
+with tabs[9]:
     st.dataframe(pd.DataFrame(checks), width="stretch")
 
-with tabs[9]:
+with tabs[10]:
     st.subheader("Assumption register")
     st.dataframe(pd.DataFrame(register_rows(a)), width="stretch")
     st.subheader("Data source register")

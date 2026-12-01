@@ -3,7 +3,7 @@ import numpy as np
 
 
 def rate_schedule(a, tl, refi_idx=None, post_close=False):
-    """Quarterly all-in rate = (swapped base + shock + margin) / 4.
+    """Quarterly all-in rate = (swapped base + shock + margin + weighted tranche adjustment) x year fraction.
 
     Pre-close (debt re-sized) the whole shock moves the swap rate; post-close (base debt held)
     only the unhedged share of debt reprices."""
@@ -13,12 +13,26 @@ def rate_schedule(a, tl, refi_idx=None, post_close=False):
     if refi_idx is not None:
         margin[refi_idx:] -= a.refi_margin_reduction
     shock = a.rate_shock * (1 - a.hedge_ratio) if post_close else a.rate_shock
-    return (a.base_rate + shock + margin) / 4
+    return (a.base_rate + shock + margin + tranche_margin_adj(a)) * tl.yf
+
+
+def tranche_margin_adj(a):
+    return sum(share * adj for _, share, adj in a.tranches)
+
+
+def tranche_split(a, tl, rate_q, sch):
+    """Pari passu tranches drawn and repaid pro-rata; each pays its own margin adjustment."""
+    out, wadj = {}, tranche_margin_adj(a)
+    for name, share, adj in a.tranches:
+        slug = name.split()[0].lower()
+        out[f"interest_{slug}"] = share * sch["opening"] * (rate_q + (adj - wadj) * tl.yf)
+        out[f"debt_closing_{slug}"] = share * sch["closing"]
+    return out
 
 
 def window(tl, start, tenor_years):
     """Repayment quarters [start, end) - never beyond PPA expiry."""
-    return start, min(start + int(round(tenor_years * 4)), tl.n)
+    return start, min(start + int(round(tenor_years * 4)), tl.ppa_end)
 
 
 def discount_factors(rate_q, start, end):

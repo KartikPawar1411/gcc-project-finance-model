@@ -19,6 +19,9 @@ def build_analysis(a=BASE):
         sizing=debt_sizing_engine(base=a),
         sizing_uncapped=debt_sizing_engine(max_gearing=1.0, base=a),
         structures=compare_structures(a),
+        levers={k: run_model(a.with_(**ov)).metrics for k, ov in {
+            "merchant_tail": dict(merchant_tail_years=5),
+            "straight_line_tax": dict(tax_depreciation_method="straight")}.items()},
         breakevens={
             "Tariff for equity IRR = cost of equity (USD/MWh)": solve_for("tariff_usd_mwh", a.cost_of_equity, base=a),
             "Tariff for equity IRR = 10% (USD/MWh)": solve_for("tariff_usd_mwh", 0.10, base=a),

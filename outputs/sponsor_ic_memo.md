@@ -7,28 +7,28 @@
 ## 1. Recommendation
 
 **Approve only with conditions.** The base case delivers a levered post-tax equity IRR of
-**7.90%** against an 8% cost of equity (NPV USD -1.3m), a
-2.77x multiple and an average cash yield of 11.1% on invested equity.
+**7.34%** against an 8% cost of equity (NPV USD -8.2m), a
+2.59x multiple and an average cash yield of 10.4% on invested equity.
 The base case sits at the hurdle, so value depends on execution.
-Conditions: (i) bid tariff no lower than **USD 14.53/MWh** (the
+Conditions: (i) bid tariff no lower than **USD 14.70/MWh** (the
 tariff at which equity IRR equals the cost of equity); (ii) EPC price locked before bid; (iii) a refinancing plan
-after COD, which lifts the equity IRR to 8.58% in the model.
+after COD, which lifts the equity IRR to 7.85% in the model.
 
 ## 2. Returns: unlevered vs levered
 
 | Metric | Value |
 |---|---|
 | Project IRR, pre-tax (unlevered) | 6.36% |
-| Project IRR, post-tax (unlevered) | 5.68% |
-| Equity IRR, post-tax (levered) | 7.90% |
-| Equity NPV @ 8% | USD -1.3m |
-| Equity multiple | 2.77x |
-| Payback from financial close | 13.50 years |
-| Total distributions | USD 368.9m on USD 133.4m invested |
+| Project IRR, post-tax (unlevered) | 5.85% |
+| Equity IRR, post-tax (levered) | 7.34% |
+| Equity NPV @ 8% | USD -8.2m |
+| Equity multiple | 2.59x |
+| Payback from financial close | 14.00 years |
+| Total distributions | USD 346.0m on USD 133.6m invested |
 
-Leverage adds 2.22% of IRR because the after-tax cost of debt
-(~4.22%)
-is below the unlevered post-tax return (5.68%). The spread is narrow, so the levered
+Leverage adds 1.48% of IRR because the after-tax cost of debt
+(~4.21%)
+is below the unlevered post-tax return (5.85%). The spread is narrow, so the levered
 return is very sensitive to anything that moves either side of it.
 
 ## 3. Capital structure
@@ -40,59 +40,70 @@ return is very sensitive to anything that moves either side of it.
 | Development & owner's costs | 18.0 |
 | Grid interconnection | 25.0 |
 | Land & site preparation | 6.0 |
-| Interest during construction | 21.2 |
+| Interest during construction | 21.6 |
 | Upfront fee | 6.7 |
 | Commitment fees | 2.5 |
-| Initial DSRA funding | 19.4 |
+| Initial DSRA funding | 20.1 |
 | Initial working capital | 6.6 |
-| Total uses | 667.0 |
+| Total uses | 668.1 |
 
 |  | USD m |
 |---|---|
-| Senior secured debt | 533.6 |
-| Sponsor equity | 133.4 |
-| Total sources | 667.0 |
+| Senior secured debt | 534.5 |
+| Sponsor equity | 133.6 |
+| Total sources | 668.1 |
 
 Debt : equity 4.00 : 1. The 80% gearing cap binds before the 1.20x
-DSCR target: CFADS would support USD 576.2m of debt, USD 42.6m more
+DSCR target: CFADS would support USD 568.2m of debt, USD 33.7m more
 than is raised.
+
+Of USD 346.0m distributed over the life, USD 212.4m can be paid as dividends
+out of retained earnings and USD 133.6m has to go back as a return of capital, because book
+depreciation and early interest hold accounting profit below cash flow. The shareholder agreement needs a
+capital-reduction route or shareholder loans so that this cash is not trapped.
 
 ## 4. Scenario returns (debt re-sized to each case)
 
 | scenario | total_uses | debt | gearing | equity_irr | project_irr_post_tax | equity_multiple |
 |---|---|---|---|---|---|---|
-| Base | 667.0 | 533.6 | 80.0% | 7.9% | 5.7% | 2.77x |
-| Upside | 644.2 | 515.4 | 80.0% | 12.0% | 6.5% | 3.76x |
-| Downside | 739.9 | 480.0 | 64.9% | -0.2% | 3.5% | 0.97x |
-| Severe downside | 811.7 | 376.6 | 46.4% | -5.2% | 1.1% | 0.42x |
+| Base | 668.1 | 534.5 | 80.0% | 7.3% | 5.9% | 2.59x |
+| Upside | 645.3 | 516.2 | 80.0% | 11.8% | 6.7% | 3.64x |
+| Downside | 739.8 | 466.0 | 64.4% | -0.4% | 3.8% | 0.94x |
+| Severe downside | 812.7 | 366.9 | 47.0% | -5.2% | 1.4% | 0.43x |
 
 ## 5. Financial risks (ranked by equity IRR impact, base debt held)
 
 | scenario | delta_equity_irr | equity_irr | delta_min_dscr |
 |---|---|---|---|
-| Lower PPA tariff -10% (bid stage) | -4.67 pp | 3.2% | -0.17x |
-| Construction cost overrun +15% | -4.27 pp | 3.6% | +0.01x |
-| Lower generation -7% (P90-type) | -3.22 pp | 4.7% | -0.12x |
-| Higher opex +20% | -1.71 pp | 6.2% | -0.10x |
-| Higher degradation 0.8%/yr | -1.54 pp | 6.4% | -0.14x |
-| Delayed COD (grid) +2 quarters | -1.22 pp | 6.7% | -0.03x |
-| Lower availability 97% | -0.90 pp | 7.0% | -0.03x |
-| Construction delay +2 quarters | -0.73 pp | 7.2% | -0.03x |
-| Higher interest rates +150 bp | -0.42 pp | 7.5% | -0.03x |
+| Lower PPA tariff -10% (bid stage) | -5.11 pp | 2.2% | -0.18x |
+| Construction cost overrun +15% | -4.34 pp | 3.0% | +0.00x |
+| Lower generation -7% (P90-type) | -3.51 pp | 3.8% | -0.13x |
+| Grid curtailment 5%, no deemed energy | -2.48 pp | 4.9% | -0.09x |
+| Higher opex +20% | -1.88 pp | 5.5% | -0.10x |
+| Higher degradation 0.8%/yr | -1.70 pp | 5.6% | -0.15x |
+| Delayed COD (grid) +2 quarters | -1.29 pp | 6.0% | -0.06x |
+| Lower availability 97% | -0.99 pp | 6.3% | -0.04x |
+| Higher interest rates +150 bp | -0.46 pp | 6.9% | -0.03x |
+| Construction delay +2 quarters (EPC LDs paid) | +0.38 pp | 7.7% | -0.06x |
 
 Revenue-side risks dominate: tariff and specific yield move equity IRR by the same amount (both scale revenue).
-A 36.8% capex overrun would take the equity IRR to zero.
+A 31.5% capex overrun would take the equity IRR to zero.
 
 ## 6. Value creation levers
 
 * **Refinancing** after 4 operating years at a 25 bp lower margin, re-sculpted at
-  1.20x: USD 43.6m of proceeds, equity IRR 8.58%, payback
-  10.75 years.
-* **Higher leverage** (1.15x / 24 years / 85% cap): equity IRR 8.98% - only if lenders accept it.
-* **Capex and yield**: each 5% EPC saving is worth ~1.55%
+  1.20x: USD 35.2m of proceeds, equity IRR 7.85%, payback
+  12.00 years.
+* **Higher leverage** (1.15x / 24 years / 85% cap): equity IRR 8.10% - only if lenders accept it.
+* **Capex and yield**: each 5% EPC saving is worth ~1.66%
   of IRR; each 1% of extra yield is worth about as much as 1% of tariff.
-* **Outside the model**: development premium, EPC/O&M margins for integrated sponsors, and any post-PPA
-  value (the model assumes zero terminal value).
+* **Post-PPA value**: a 5-year extension or merchant tail at USD 11.60/MWh lifts the equity IRR
+  to 8.39%. The base case gives it no value, because KSA has no merchant
+  market and an extension is not contracted.
+* **Tax depreciation**: the base uses declining balance at 25%, which front-loads losses
+  that the 25% utilisation cap then defers; straight-line would give 7.63%.
+  The asset-group allocation needs tax advice.
+* **Outside the model**: development premium and EPC/O&M margins for integrated sponsors.
 
 ## 7. Financing recommendation
 

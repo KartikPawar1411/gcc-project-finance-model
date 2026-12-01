@@ -9,12 +9,16 @@ Generated from `pfmodel/assumptions.py`. PUBLIC = publicly reported fact; BENCH 
 | financial_close | Financial close | date | 2027-01-01 | ILLUS | Hypothetical timetable |
 | construction_quarters | Construction period | quarters | 8 | BENCH | Najran: award Oct-2025, COD expected H1-2028 [S5] |
 | ppa_term_years | PPA term (BOO) | years | 25 | PUBLIC | SPPC solar PPAs are 25-year BOO [S1][S5] |
+| merchant_tail_years | Operations after PPA expiry | years | 0 | ILLUS | Off in base. KSA has no merchant market, so a tail stands for a PPA extension or re-contracting |
+| merchant_price_usd_mwh | Post-PPA price | USD/MWh | 11.6 | ILLUS | 20% below the PPA tariff; no public basis |
 | tariff_usd_mwh | Flat PPA tariff | USD/MWh | 14.5 | BENCH | Between Round 6 awards Ad Darb 13.61 and Samtah 14.87 [S4]; other public awards: Najran 10.97 [S4], Sudair 12.39 [S2] |
 | tariff_escalation | Tariff indexation | %/yr | 0.0 | ILLUS | Flat tariff assumed; public awards are quoted as a single levelised USc/kWh |
 | specific_yield_kwh_kwp | P50 net specific yield | kWh/kWp/yr | 2450.0 | ILLUS | Assumed ~2,000 kWh/kWp fixed-tilt baseline x ~13.5% tracker gain x ~8% bifacial gain [S13] = ~2,450. Not site-specific: replace with Global Solar Atlas / site P50 [S14] |
 | availability | Plant availability | % | 0.99 | ILLUS | Typical O&M guarantee level |
 | degradation | Annual degradation | %/yr | 0.004 | ILLUS | Typical module warranty slope |
 | seasonality | Quarterly generation profile | share | (0.22, 0.28, 0.27, 0.23) | ILLUS | Summer-weighted irradiance, net of heat losses |
+| curtailment_pct | Grid curtailment | % of energy | 0.0 | ILLUS | Off in base; stressed at 5% with no compensation |
+| deemed_energy_share | Curtailment paid as deemed energy | % | 1.0 | ILLUS | Full compensation assumed; the actual PPA deemed-energy regime must be confirmed |
 | om_usd_per_kwac | O&M cost | USD/kWac/yr | 4.5 | ILLUS | Low-cost GCC O&M; no public contract data |
 | insurance_pct_epc | Insurance | % EPC/yr | 0.003 | ILLUS | Operational all-risks + BI |
 | land_lease_usd_m | Land lease | USD m/yr | 0.4 | ILLUS | Government land lease; terms not public |
@@ -23,16 +27,24 @@ Generated from `pfmodel/assumptions.py`. PUBLIC = publicly reported fact; BENCH 
 | inverter_replacement_usd_m | Inverter replacement | USD m | 18.0 | ILLUS | ~3% of EPC mid-life |
 | inverter_replacement_years | Inverter replacement timing | op. years | (12, 13) | ILLUS | Pre-funded by a maintenance reserve account (MRA) accrued from COD |
 | receivable_days | Receivable days | days | 45.0 | ILLUS | Monthly invoicing, ~45 days to cash |
-| epc_usd_m | EPC contract price | USD m | 540.0 | BENCH | USD 360/kWac (~277/kWdc). Sudair cost ~USD 616/kWac (2021) [S1]; IRENA 2024 global avg USD 691/kW [S7]; 15 GW KSA portfolio ~USD 547/kW total [S11] |
+| epc_usd_m | EPC contract price | USD m | 540.0 | BENCH | USD 360/kWac (~277/kWdc). Sudair cost ~USD 616/kWac (2021) [S1]; IRENA 2024 global avg USD 691/kW [S7]; 15 GW KSA portfolio ~USD 547/kW total [S11]; Round 6 USD 2.4bn for 4.5 GW incl. 1.5 GW wind = ~USD 533/kW blended [S18] |
 | development_usd_m | Development & owner's costs | USD m | 18.0 | ILLUS | 3% of EPC |
 | grid_interconnection_usd_m | Grid interconnection | USD m | 25.0 | ILLUS | Project substation and OHL |
 | contingency_pct_epc | Contingency | % EPC | 0.04 | ILLUS | Fixed-price EPC, low contingency |
+| delay_ld_usd_m_per_q | EPC delay liquidated damages | USD m/quarter | 8.0 | ILLUS | Sized at about one quarter of senior interest plus fixed opex; paid for contractor delay only, not grid delay |
+| ld_cap_pct_epc | Delay LD cap | % EPC | 0.15 | ILLUS | Assumed; the actual cap comes from the EPC contract |
 | foreign_ownership | Foreign shareholding | % | 0.5 | ILLUS | Mixed Saudi/foreign consortium |
 | cit_rate | Corporate income tax (foreign share) | % | 0.2 | PUBLIC | 20% [S8][S9] |
-| zakat_rate | Zakat (Saudi share) | % | 0.025 | PUBLIC | 2.5% of zakat base [S8]; simplified to taxable income in model |
+| zakat_rate | Zakat (Saudi share) | % | 0.025777 | PUBLIC | 2.5% per Hijri year [S8]; pro-rated x 365/354 for a Gregorian year [S15]. Applied to a simplified base: net profit + opening net current assets, floored at net profit |
 | loss_utilisation_cap | Loss carry-forward cap | % of profit | 0.25 | PUBLIC | KSA limits utilisation to 25% of year's taxable profit [S8] |
-| tax_depreciation_years | Tax depreciation life | years | 25 | ILLUS | Straight-line simplification of KSA declining-balance groups |
+| tax_depreciation_method | Tax depreciation method | - | declining | PUBLIC | KSA tax depreciation is declining balance by asset group [S16] |
+| tax_depreciation_rate | Declining-balance rate | %/yr | 0.25 | ILLUS | Whole plant in one plant-and-machinery pool at 25%. Buildings at 5% are confirmed [S16]; the 25% rate is from analyst knowledge of the Income Tax Law and needs tax advice |
+| tax_depreciation_years | Tax depreciation life (straight-line option) | years | 25 | ILLUS | Used only if the method is set to straight-line |
+| tax_payment_lag | Tax paid after year-end | - | True | PUBLIC | Return and final payment due within 120 days of year-end [S17]. Advance payments are not modelled |
 | base_rate | Swapped base rate | % | 0.0375 | BENCH | 30-day avg SOFR ~3.92% (Nov-2026) [S10]; long-dated swap assumed 3.75% |
+| day_count | Interest day count | - | act/360 | ILLUS | ACT/360, the usual USD loan-market convention |
+| equity_funding | Equity funding order | - | pro_rata | ILLUS | Pro-rata in base; upfront and back-ended (debt first) options for comparison |
+| tranches | Senior tranches | share, margin adj. | (('Commercial banks', 0.5, 0.0), ('ECA-covered', 0.3, -0.001), ('Islamic (Ijara)', 0.2, 0.0015)) | ILLUS | Commercial / ECA-covered / Islamic split and pricing are illustrative; the weighted margin adjustment nets to zero |
 | margin_steps | Senior margin schedule | % | ((5, 0.01), (10, 0.0115), (15, 0.013), (99, 0.0145)) | ILLUS | 100-145 bps step-ups; GCC IPP margins are not publicly disclosed |
 | hedge_ratio | Interest-rate hedge ratio | % | 0.9 | ILLUS | Lenders typically require 75-100% hedging; post-close rate shocks hit only the unhedged share |
 | upfront_fee | Upfront fee | % of debt | 0.0125 | ILLUS | Market convention |

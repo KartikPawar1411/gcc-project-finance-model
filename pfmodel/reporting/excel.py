@@ -32,6 +32,7 @@ def _fmt(wb):
     f["x"] = wb.add_format({"num_format": '0.00"x";-0.00"x";-'})
     f["pct"] = wb.add_format({"num_format": "0.0%"})
     f["pct2"] = wb.add_format({"num_format": "0.00%"})
+    f["inp4"] = wb.add_format({"num_format": "#,##0.0000", "font_color": "#0000FF"})
     f["int"] = wb.add_format({"num_format": "0"})
     f["date"] = wb.add_format({"num_format": "yyyy-mm-dd"})
     f["wrap"] = wb.add_format({"text_wrap": True, "valign": "top"})
@@ -61,24 +62,42 @@ def _df(ws, df, r0, c0, f, num_fmt=None, index=True):
     return r0 + len(df) + 2
 
 
-# (label, key in annual df or None, kind) - kind: 'v' value input, 'f' formula, 'sec' section header
+# (label, key in annual df or None, kind) - kinds:
+#   'v'   engine value (blue)          'f:'  live formula on other lines
+#   'd:'  live formula on the named Drivers inputs (falls back to the engine value if COD is not on 1 January)
+#   'r:'  roll-forward: previous year's closing + formula      'sec' section header
+OP = "IF({op_year}>0,"
+GEN = "Cap_MWac*DC_AC*Yield_P50*Availability*Gen_Factor*(1-Degradation)^({op_year}-1)/1000"
+INFL = "*(1+Opex_Infl)^({year}-FC_Year)*Opex_Factor,0)"
 ANNUAL_LINES = [
     ("OPERATIONS", None, "sec"),
-    ("Generation (GWh)", "generation_gwh", "v"),
-    ("Tariff (USD/MWh)", "tariff_usd_mwh", "v"),
-    ("Revenue", "revenue", "f:={generation_gwh}*{tariff_usd_mwh}/1000"),
-    ("O&M", "opex_oandm", "v"), ("Insurance", "opex_insurance", "v"),
-    ("Land lease", "opex_land_lease", "v"), ("SPV admin", "opex_spv_admin", "v"),
+    ("Operating year", "op_year", "v"),
+    ("Generation delivered (GWh)", "generation_gwh", f"d:={OP}{GEN}*(1-Curtailment),0)"),
+    ("Deemed energy paid (curtailed, GWh)", "deemed_gwh", f"d:={OP}{GEN}*Curtailment*Deemed_Share,0)"),
+    ("Tariff (USD/MWh)", "tariff_usd_mwh",
+     "d:=IF({op_year}=0,0,IF({year}<PPA_End_Year,Tariff*Tariff_Factor*(1+Tariff_Esc)^({op_year}-1),Merchant_Price*Tariff_Factor))"),
+    ("Revenue", "revenue", "f:=({generation_gwh}+{deemed_gwh})*{tariff_usd_mwh}/1000"),
+    ("O&M", "opex_oandm", f"d:={OP}OM_per_kWac*Cap_MWac/1000{INFL}"),
+    ("Insurance", "opex_insurance", f"d:={OP}Ins_Pct*EPC_Price{INFL}"),
+    ("Land lease", "opex_land_lease", f"d:={OP}Land_Lease{INFL}"),
+    ("SPV admin", "opex_spv_admin", f"d:={OP}SPV_Admin{INFL}"),
     ("Total opex", "total_opex", "f:={opex_oandm}+{opex_insurance}+{opex_land_lease}+{opex_spv_admin}"),
     ("EBITDA", "ebitda", "f:={revenue}-{total_opex}"),
     ("TAX", None, "sec"),
-    ("Tax depreciation", "tax_depreciation", "v"),
+    ("Maintenance expense (sustaining + inverter)", "maintenance_expense", "f:={sustaining_capex}+{inverter_replacement}"),
+    ("Tax depreciation (declining balance)", "tax_depreciation", "v"),
     ("Senior interest (operations)", "interest_ops", "v"),
-    ("Taxable income (pre loss relief)", "taxable_income", "f:={ebitda}-{tax_depreciation}-{interest_ops}"),
-    ("Tax paid (CIT + zakat)", "tax_paid", "v"),
+    ("Taxable income (pre loss relief)", "taxable_income",
+     "f:={ebitda}-{maintenance_expense}-{tax_depreciation}-{interest_ops}"),
+    ("CIT on foreign share (after loss relief)", "cit", "v"),
+    ("Zakat on Saudi share", "zakat", "v"),
+    ("Tax accrued", "tax_accrued", "f:={cit}+{zakat}"),
+    ("Tax paid (Q2 of following year)", "tax_paid", "v"),
+    ("Tax payable (closing)", "tax_payable", "r:+{tax_accrued}-{tax_paid}"),
     ("CFADS", None, "sec"),
     ("Change in working capital", "change_in_wc", "v"),
     ("Sustaining capex", "sustaining_capex", "v"),
+    ("Inverter replacement (paid from MRA)", "inverter_replacement", "v"),
     ("MRA contribution (inverter reserve)", "mra_contribution", "v"),
     ("CFADS", "cfads", "f:={ebitda}-{tax_paid}-{change_in_wc}-{sustaining_capex}-{mra_contribution}"),
     ("SENIOR DEBT", None, "sec"),
@@ -97,37 +116,103 @@ ANNUAL_LINES = [
     ("Distributions", "distribution",
      "f:={cash_after_ds}-{dsra_topup}+{dsra_release}+{dsra_draw}-{lockup_in}+{lockup_out}+{sponsor_cure}+{refi_proceeds}"),
     ("DSRA closing balance", "dsra_close", "v"),
+    ("INCOME STATEMENT", None, "sec"),
+    ("Book depreciation", "book_depreciation", "v"),
+    ("Refinancing fee", "refi_fee", "v"),
+    ("Net income", "net_income",
+     "f:={ebitda}-{maintenance_expense}-{book_depreciation}-{interest_ops}-{refi_fee}-{tax_accrued}"),
+    ("Dividends (out of retained earnings)", "dividends", "v"),
+    ("Return of capital", "capital_return", "f:={distribution}-{dividends}"),
+    ("BALANCE SHEET (closing)", None, "sec"),
+    ("PP&E, net", "ppe_net", "v"),
+    ("Net working capital", "working_capital", "v"),
+    ("Cash and reserve accounts", "cash_and_reserves", "v"),
+    ("Total assets", "total_assets", "f:={ppe_net}+{working_capital}+{cash_and_reserves}"),
+    ("Share capital", "share_capital", "r:+{equity_contribution}+{sponsor_cure}-{capital_return}"),
+    ("Retained earnings", "retained_earnings", "r:+{net_income}-{dividends}"),
+    ("Total liabilities and equity", "total_liabilities_and_equity",
+     "f:={debt_closing}+{tax_payable}+{share_capital}+{retained_earnings}"),
+    ("Balance check (assets - liabilities - equity)", "bs_check", "f:=ROUND({total_assets}-{total_liabilities_and_equity},6)"),
     ("EQUITY", None, "sec"),
     ("Equity contributions", "equity_contribution", "v"),
     ("Equity cash flow", "equity_cf", "f:=-{equity_contribution}+{distribution}-{sponsor_cure}"),
-    ("Cumulative equity cash flow", None, "f:cum_equity"),
+    ("Cumulative equity cash flow", "cum_equity_cf", "r:+{equity_cf}"),
 ]
+
+
+def drivers_aligned(r):
+    """Annual driver formulas reproduce the engine only when financial close and COD fall on 1 January."""
+    tl = r.extra["timeline"]
+    return tl.cal_q[0] == 1 and tl.cod_idx < tl.n and tl.cal_q[tl.cod_idx] == 1 and tl.cal_q[tl.ppa_end % tl.n] == 1
+
+
+def _drivers_sheet(wb, f, r):
+    a, tl = r.a, r.extra["timeline"]
+    ppa_end_year = int(tl.year[tl.ppa_end]) if tl.ppa_end < tl.n else int(tl.year[-1]) + 1
+    rows = [("Cap_MWac", "Capacity (MWac)", a.capacity_mwac), ("DC_AC", "DC/AC ratio", a.dc_ac_ratio),
+            ("Yield_P50", "P50 specific yield (kWh/kWp)", a.specific_yield_kwh_kwp),
+            ("Availability", "Availability", a.availability), ("Gen_Factor", "Generation factor (stress)", a.generation_factor),
+            ("Degradation", "Degradation per year", a.degradation), ("Curtailment", "Grid curtailment", a.curtailment_pct),
+            ("Deemed_Share", "Share of curtailed energy paid (deemed energy)", a.deemed_energy_share),
+            ("Tariff", "PPA tariff (USD/MWh)", a.tariff_usd_mwh), ("Tariff_Factor", "Tariff factor (stress)", a.tariff_factor),
+            ("Tariff_Esc", "Tariff escalation", a.tariff_escalation),
+            ("Merchant_Price", "Post-PPA price (USD/MWh)", a.merchant_price_usd_mwh),
+            ("PPA_End_Year", "First calendar year after PPA expiry", ppa_end_year),
+            ("OM_per_kWac", "O&M (USD/kWac/yr, 2027 real)", a.om_usd_per_kwac),
+            ("Ins_Pct", "Insurance (% of EPC)", a.insurance_pct_epc), ("EPC_Price", "EPC price (USD m)", a.epc_usd_m),
+            ("Land_Lease", "Land lease (USD m/yr)", a.land_lease_usd_m), ("SPV_Admin", "SPV admin (USD m/yr)", a.spv_admin_usd_m),
+            ("Opex_Infl", "Opex inflation", a.opex_inflation), ("Opex_Factor", "Opex factor (stress)", a.opex_factor),
+            ("FC_Year", "Financial close year (inflation base)", a.financial_close.year)]
+    ws = wb.add_worksheet("Drivers")
+    ws.write(0, 0, "Operating drivers - named input cells used by the Annual_CF formulas", f["title"])
+    ws.write(1, 0, "Change a blue cell and the Annual_CF operations lines recalculate. Financing lines remain engine values.",
+             f["sub"])
+    for j, h in enumerate(["Input", "Value", "Excel name"]):
+        ws.write(3, j, h, f["hdr"])
+    for i, (name, label, val) in enumerate(rows):
+        ws.write(4 + i, 0, label)
+        ws.write_number(4 + i, 1, float(val), f["inp4"])
+        ws.write(4 + i, 2, name)
+        wb.define_name(name, f"=Drivers!$B${5 + i}")
+    if not drivers_aligned(r):
+        ws.write(5 + len(rows), 0, "COD is not on 1 January in this run, so Annual_CF shows engine values instead of "
+                                   "driver formulas.", f["bad"])
+    ws.set_column(0, 0, 46); ws.set_column(1, 1, 12); ws.set_column(2, 2, 16)
 
 
 def _annual_sheet(wb, f, r):
     ws = wb.add_worksheet("Annual_CF")
-    A = r.annual
+    A = r.annual.copy()
+    A["op_year"] = r.q.groupby("year")["op_year"].max()
+    A["deemed_gwh"] = A["curtailed_gwh"] * r.a.deemed_energy_share
+    paid = A["generation_gwh"] + A["deemed_gwh"]
+    A["tariff_usd_mwh"] = np.where(paid > 0, A["revenue"] / paid.where(paid > 0, 1.0) * 1000, 0.0)
+    A["cum_equity_cf"] = A["equity_cf"].cumsum()
+    aligned = drivers_aligned(r)
     years = list(A.index)
-    ws.write(0, 0, f"{r.a.project_name} - annual cash flow (USD m)", f["title"])
-    ws.write(1, 0, "Blue = engine value; black = live Excel formula", f["sub"])
+    ws.write(0, 0, f"{r.a.project_name} - annual model (USD m)", f["title"])
+    ws.write(1, 0, "Blue = engine value; black = live Excel formula (operations lines driven by the Drivers sheet)", f["sub"])
     ws.write(3, 0, "Line item", f["hdr"])
     for j, y in enumerate(years):
         ws.write(3, 1 + j, int(y), f["hdr"])
-    rowmap, row = {}, 4
+    rowmap, row = {"year": 3}, 4
     for label, key, kind in ANNUAL_LINES:
         if kind == "sec":
             ws.write(row, 0, label, f["sec"]); row += 1; continue
-        rowmap[key or label] = row
+        rowmap[key] = row
         row += 1
     for label, key, kind in ANNUAL_LINES:
         if kind == "sec":
             continue
-        rr = rowmap[key or label]
-        ws.write(rr, 0, label, f["bold"] if kind.startswith("f") else None)
-        fmt = f["x"] if key == "dscr" else f["tot"] if kind.startswith("f") else f["inp"]
+        rr = rowmap[key]
+        if kind.startswith("d:") and not aligned:
+            kind = "v"
+        ws.write(rr, 0, label, None if kind == "v" else f["bold"])
+        fmt = (f["x"] if key == "dscr" else f["int"] if key == "op_year" else f["inp"] if kind == "v" else f["tot"])
         for j, y in enumerate(years):
             col = 1 + j
-            val = A.loc[y, key] if key in A.columns else None
+            val = A.loc[y, key]
+            refs = {k: xl_rowcol_to_cell(v, col) for k, v in rowmap.items()}
             if kind == "v":
                 ws.write_number(rr, col, float(val), fmt)
             elif kind == "f:prev_closing":
@@ -135,16 +220,13 @@ def _annual_sheet(wb, f, r):
                     ws.write_number(rr, col, 0.0, f["num"])
                 else:
                     ws.write_formula(rr, col, "=" + xl_rowcol_to_cell(rowmap["debt_closing"], col - 1), fmt, float(val))
-            elif kind == "f:cum_equity":
-                cur = xl_rowcol_to_cell(rowmap["equity_cf"], col)
+            elif kind.startswith("r:"):
                 prev = xl_rowcol_to_cell(rr, col - 1) if j else "0"
-                ws.write_formula(rr, col, f"={prev}+{cur}", fmt, float(A["equity_cf"].iloc[:j + 1].sum()))
+                ws.write_formula(rr, col, f"={prev}" + kind[2:].format(**refs), fmt, float(val))
             else:
-                tmpl = kind[2:]
-                formula = tmpl.format(**{k: xl_rowcol_to_cell(v, col) for k, v in rowmap.items() if isinstance(k, str)})
                 cached = "" if (key == "dscr" and not np.isfinite(val)) else float(val)
-                ws.write_formula(rr, col, formula, fmt, cached)
-    ws.set_column(0, 0, 38); ws.set_column(1, len(years), 9)
+                ws.write_formula(rr, col, kind[2:].format(**refs), fmt, cached)
+    ws.set_column(0, 0, 44); ws.set_column(1, len(years), 9)
     ws.freeze_panes(4, 1)
     return ws, rowmap, years
 
@@ -238,7 +320,7 @@ def export_excel(r, path, scenario_df=None, sens_tables=None, sizing_df=None, st
     for i, (k, v) in enumerate(kpis):
         ws.write(4 + i, 0, k, f["bold"]); ws.write(4 + i, 1, v)
     ws.write(15, 0, "Sheets", f["bold"])
-    for i, s in enumerate(["Inputs", "Source_Register", "Sources_Uses", "Annual_CF", "Debt_Quarterly", "Returns",
+    for i, s in enumerate(["Inputs", "Drivers", "Source_Register", "Sources_Uses", "Annual_CF", "Debt_Quarterly", "Returns",
                            "Quarterly_Model", "Scenarios", "Tornado", "Sensitivities", "Debt_Sizing", "Financing", "Checks"]):
         ws.write_url(16 + i, 0, f"internal:'{s}'!A1", string=s)
     ws.set_column(0, 0, 38); ws.set_column(1, 1, 40)
@@ -248,6 +330,8 @@ def export_excel(r, path, scenario_df=None, sens_tables=None, sizing_df=None, st
     reg = pd.DataFrame(register_rows(r.a)).set_index("field")
     _df(ws, reg, 2, 0, f)
     ws.set_column(0, 0, 26); ws.set_column(1, 1, 34); ws.set_column(2, 3, 14); ws.set_column(4, 4, 10); ws.set_column(5, 5, 110)
+
+    _drivers_sheet(wb, f, r)
 
     ws = wb.add_worksheet("Source_Register")
     ws.write(0, 0, "Data source register", f["title"])
@@ -276,7 +360,7 @@ def export_excel(r, path, scenario_df=None, sens_tables=None, sizing_df=None, st
     ws.write(ts + 4, 0, "Cost per kWac (USD)"); ws.write_formula(ts + 4, 1, f"=B{tu + 1}/{r.a.capacity_mwac}*1000", f["num"], m["cost_per_kwac"])
     ws.set_column(0, 0, 34); ws.set_column(1, 2, 12)
 
-    _annual_sheet(wb, f, r)
+    _, rowmap, years = _annual_sheet(wb, f, r)
     _debt_sheet(wb, f, r)
     _returns_sheet(wb, f, r)
 
@@ -328,6 +412,9 @@ def export_excel(r, path, scenario_df=None, sens_tables=None, sizing_df=None, st
     ws.write(n + 2, 0, "Sources - uses (Sources_Uses sheet)"); ws.write_formula(n + 2, 1, f"=Sources_Uses!B{ts + 3}", f["num"], 0)
     ws.write(n + 3, 0, "Sum of quarterly corkscrew differences"); ws.write_formula(n + 3, 1, f"=SUM(Debt_Quarterly!R4:R{3 + len(r.q)})", f["num"], 0)
     ws.write(n + 4, 0, "Excel IRR - engine IRR (equity)"); ws.write_formula(n + 4, 1, "=Returns!H5", f["num"], 0)
+    bs = rowmap["bs_check"] + 1
+    ws.write(n + 5, 0, "Sum of annual balance-sheet differences (Annual_CF)")
+    ws.write_formula(n + 5, 1, f"=SUM(Annual_CF!B{bs}:{xl_col_to_name(len(years))}{bs})", f["num"], 0)
     ws.set_column(0, 0, 60); ws.set_column(1, 1, 10); ws.set_column(2, 2, 40)
     wb.close()
     return path

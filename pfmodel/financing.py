@@ -10,6 +10,7 @@ STRUCTURES = {
     "C. Aggressive: 1.15x / 24y / 85% cap": dict(target_dscr=1.15, debt_tenor_years=24, max_gearing=0.85),
     "D. Base + refinancing in op-year 5": dict(refinance=True),
     "E. All sponsor equity (no debt)": dict(max_gearing=0.0),
+    "F. Base with back-ended equity (debt first)": dict(equity_funding="backended"),
 }
 
 

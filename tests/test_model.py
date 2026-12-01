@@ -57,7 +57,7 @@ def test_year1_generation_independent(base):
 def test_debt_equals_pv_of_debt_service(base):
     q = base.q
     ops = q["phase"].eq("Operations").to_numpy()
-    r = q["rate_all_in_annual"].to_numpy()[ops] / 4
+    r = base.extra["rate_q"][ops]   # quarterly rate (ACT/360 year fraction)
     df = np.cumprod(1 / (1 + r))
     pv = (q["debt_service"].to_numpy()[ops] * df).sum()
     assert pv == pytest.approx(base.metrics["debt"], rel=1e-9)
@@ -94,13 +94,86 @@ def test_dsra_target_is_next_two_quarters_ds(base):
     assert base.metrics["dsra_initial"] == pytest.approx(ds[t - 5] + ds[t - 4])
 
 
-def test_tax_blended_rate():
-    a = BASE
-    r = run_model(a)
-    ann = r.annual
-    yr = ann[(ann["taxable_income"] > 0)].index[-1]
-    rate = a.foreign_ownership * a.cit_rate + (1 - a.foreign_ownership) * a.zakat_rate
-    assert ann.loc[yr, "tax_paid"] == pytest.approx(ann.loc[yr, "taxable_income"] * rate, rel=1e-9)
+def test_cit_on_foreign_share_without_losses():
+    a = BASE.with_(tax_depreciation_method="straight")
+    ann = run_model(a).annual
+    yr = ann[ann["revenue"] > 0].index[-2]
+    assert ann.loc[yr, "cit"] == pytest.approx(ann.loc[yr, "taxable_income"] * a.foreign_ownership * a.cit_rate, rel=1e-9)
+
+
+def test_declining_balance_and_loss_cap(base):
+    a, q, ann = BASE, base.q, base.annual
+    assert q["tax_depreciation"].sum() == pytest.approx(q["book_depreciation"].sum(), rel=1e-12)
+    y1 = ann[ann["revenue"] > 0].index[0]           # COD on 1 January, so a full first year
+    assert ann.loc[y1, "tax_depreciation"] == pytest.approx(a.tax_depreciation_rate * q["book_depreciation"].sum())
+    pos = ann[ann["taxable_income"] > 0]            # losses can shelter at most 25% of a year's profit
+    floor = (1 - a.loss_utilisation_cap) * pos["taxable_income"] * a.foreign_ownership * a.cit_rate
+    assert (pos["cit"] >= floor - 1e-9).all() and (ann["taxable_income"] < 0).any()
+
+
+def test_zakat_base_floor_and_rate(base):
+    a, ann = BASE, base.annual[base.annual["revenue"] > 0]
+    assert (ann["zakat_base"] >= ann["profit_before_tax"].clip(lower=0) - 1e-9).all()
+    assert np.allclose(ann["zakat"], ann["zakat_base"] * (1 - a.foreign_ownership) * a.zakat_rate)
+    assert a.zakat_rate == pytest.approx(0.025 * 365 / 354, abs=1e-6)
+
+
+def test_tax_paid_in_q2_of_following_year(base):
+    q, ann = base.q, base.annual
+    paid = q[q["tax_paid"] > 1e-12]
+    assert (paid["date"].dt.quarter.iloc[:-1] == 2).all()
+    yrs = ann[ann["tax_accrued"] > 0].index
+    for y in yrs[:-2]:
+        assert ann.loc[y + 1, "tax_paid"] == pytest.approx(ann.loc[y, "tax_accrued"], rel=1e-12)
+
+
+def test_dividend_classification(base):
+    q = base.q
+    assert np.allclose(q["dividends"] + q["capital_return"], q["distribution"])
+    assert base.metrics["total_capital_return"] > 0
+    assert abs(q["share_capital"].iloc[-1]) < 1e-6 and abs(q["retained_earnings"].iloc[-1]) < 1e-6
+
+
+def test_merchant_tail_extends_operations_not_debt(base):
+    r = run_model(BASE.with_(merchant_tail_years=5))
+    assert r.q["phase"].eq("Operations").sum() == base.q["phase"].eq("Operations").sum() + 20
+    assert r.metrics["final_maturity"] == base.metrics["final_maturity"]
+    tail = r.q.iloc[r.extra["timeline"].ppa_end:]
+    assert (tail["tariff_usd_mwh"] == BASE.merchant_price_usd_mwh).all() and (tail["debt_service"] == 0).all()
+    assert r.metrics["equity_irr"] > base.metrics["equity_irr"]
+
+
+def test_equity_funding_order(base):
+    up = run_model(BASE.with_(equity_funding="upfront"))
+    back = run_model(BASE.with_(equity_funding="backended"))
+    idc = lambda r: r.uses["Interest during construction"]
+    assert idc(up) < idc(base) < idc(back)
+    assert up.metrics["equity_irr"] < base.metrics["equity_irr"] < back.metrics["equity_irr"]
+    qe = up.q[up.q["phase"].eq("Construction")]
+    first_draw = qe.index[qe["debt_draw"] > 1e-9][0]
+    assert qe.loc[first_draw + 1:, "equity_contribution"].abs().max() < 1e-9
+
+
+def test_act360_accrues_more_than_30_360(base):
+    r30 = run_model(BASE.with_(day_count="30/360"))
+    ratio = base.extra["rate_q"].sum() / r30.extra["rate_q"].sum()
+    assert ratio == pytest.approx(365.25 / 360, abs=2e-4)
+
+
+def test_delay_lds_and_cap():
+    r = run_model(BASE.with_(construction_delay_q=2))
+    assert r.sources["EPC delay liquidated damages"] == pytest.approx(2 * BASE.delay_ld_usd_m_per_q)
+    capped = run_model(BASE.with_(construction_delay_q=20))
+    assert capped.metrics["delay_lds"] == pytest.approx(BASE.ld_cap_pct_epc * BASE.epc_usd_m)
+    assert run_model(BASE.with_(cod_delay_q=2)).metrics["delay_lds"] == 0
+
+
+def test_curtailment_and_deemed_energy(base):
+    paid = run_model(BASE.with_(curtailment_pct=0.05))
+    assert paid.q["revenue"].sum() == pytest.approx(base.q["revenue"].sum())
+    assert paid.q["generation_gwh"].sum() == pytest.approx(0.95 * base.q["generation_gwh"].sum())
+    lost = run_model(BASE.with_(curtailment_pct=0.05, deemed_energy_share=0.0))
+    assert lost.q["revenue"].sum() == pytest.approx(0.95 * base.q["revenue"].sum())
 
 
 def test_levered_beats_unlevered(base):

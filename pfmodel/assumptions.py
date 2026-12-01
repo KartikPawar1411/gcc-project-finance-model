@@ -22,6 +22,8 @@ class Assumptions:
     financial_close: date = date(2027, 1, 1)
     construction_quarters: int = 8
     ppa_term_years: int = 25          # term runs from SCHEDULED COD; delays eat into it
+    merchant_tail_years: int = 0      # optional operations after PPA expiry (re-contracted / extension)
+    merchant_price_usd_mwh: float = 11.60
 
     # --- Revenue ------------------------------------------------------------------------
     tariff_usd_mwh: float = 14.50     # flat, USD-denominated, paid in SAR at the 3.75 peg
@@ -30,6 +32,8 @@ class Assumptions:
     availability: float = 0.99
     degradation: float = 0.004        # per year, compounding, stepped annually from COD
     seasonality: tuple = (0.22, 0.28, 0.27, 0.23)  # share of annual energy by calendar quarter
+    curtailment_pct: float = 0.0      # share of energy curtailed by the grid operator
+    deemed_energy_share: float = 1.0  # share of curtailed energy paid as deemed energy under the PPA
 
     # --- Operating costs (real 2027 USD, escalated) ---------------------------------------
     om_usd_per_kwac: float = 4.5      # O&M contract incl. module cleaning, per kWac per year
@@ -49,17 +53,26 @@ class Assumptions:
     grid_interconnection_usd_m: float = 25.0
     land_site_prep_usd_m: float = 6.0
     contingency_pct_epc: float = 0.04
+    delay_ld_usd_m_per_q: float = 8.0    # EPC delay LDs per quarter of contractor delay (~interest + fixed costs)
+    ld_cap_pct_epc: float = 0.15         # delay LD cap as a share of the EPC price
     capex_profile: tuple = (0.05, 0.10, 0.15, 0.20, 0.20, 0.15, 0.10, 0.05)
 
     # --- Tax (KSA mixed ownership) --------------------------------------------------------
     foreign_ownership: float = 0.50
     cit_rate: float = 0.20            # on foreign share
-    zakat_rate: float = 0.025         # on Saudi share (simplified: applied to taxable income)
-    tax_depreciation_years: int = 25
+    zakat_rate: float = 0.025777      # on Saudi share of the zakat base: 2.5% x 365/354 (Gregorian year)
+    tax_depreciation_method: str = "declining"   # "declining" (KSA group method) or "straight"
+    tax_depreciation_rate: float = 0.25          # declining-balance rate (plant & machinery group)
+    tax_depreciation_years: int = 25             # straight-line option only
+    tax_payment_lag: bool = True      # pay in Q2 of the following year (~120 days after year-end)
     loss_utilisation_cap: float = 0.25
 
     # --- Financing --------------------------------------------------------------------------
     base_rate: float = 0.0375         # SOFR swap rate fixed at financial close
+    day_count: str = "act/360"        # "act/360" (USD loan market) or "30/360"
+    equity_funding: str = "pro_rata"  # "pro_rata", "upfront" (equity first) or "backended" (debt first)
+    tranches: tuple = (("Commercial banks", 0.50, 0.0), ("ECA-covered", 0.30, -0.0010),
+                       ("Islamic (Ijara)", 0.20, 0.0015))   # (name, share, margin adjustment); pari passu, pro-rata
     hedge_ratio: float = 0.90         # share of debt swapped; only the unhedged share sees post-close rate moves
     margin_construction: float = 0.0100
     margin_steps: tuple = ((5, 0.0100), (10, 0.0115), (15, 0.0130), (99, 0.0145))  # (to op-year, margin)
@@ -115,12 +128,16 @@ ASSUMPTION_REGISTER = [
     ("financial_close", "Financial close", "date", "ILLUS", "Hypothetical timetable"),
     ("construction_quarters", "Construction period", "quarters", "BENCH", "Najran: award Oct-2025, COD expected H1-2028 [S5]"),
     ("ppa_term_years", "PPA term (BOO)", "years", "PUBLIC", "SPPC solar PPAs are 25-year BOO [S1][S5]"),
+    ("merchant_tail_years", "Operations after PPA expiry", "years", "ILLUS", "Off in base. KSA has no merchant market, so a tail stands for a PPA extension or re-contracting"),
+    ("merchant_price_usd_mwh", "Post-PPA price", "USD/MWh", "ILLUS", "20% below the PPA tariff; no public basis"),
     ("tariff_usd_mwh", "Flat PPA tariff", "USD/MWh", "BENCH", "Between Round 6 awards Ad Darb 13.61 and Samtah 14.87 [S4]; other public awards: Najran 10.97 [S4], Sudair 12.39 [S2]"),
     ("tariff_escalation", "Tariff indexation", "%/yr", "ILLUS", "Flat tariff assumed; public awards are quoted as a single levelised USc/kWh"),
     ("specific_yield_kwh_kwp", "P50 net specific yield", "kWh/kWp/yr", "ILLUS", "Assumed ~2,000 kWh/kWp fixed-tilt baseline x ~13.5% tracker gain x ~8% bifacial gain [S13] = ~2,450. Not site-specific: replace with Global Solar Atlas / site P50 [S14]"),
     ("availability", "Plant availability", "%", "ILLUS", "Typical O&M guarantee level"),
     ("degradation", "Annual degradation", "%/yr", "ILLUS", "Typical module warranty slope"),
     ("seasonality", "Quarterly generation profile", "share", "ILLUS", "Summer-weighted irradiance, net of heat losses"),
+    ("curtailment_pct", "Grid curtailment", "% of energy", "ILLUS", "Off in base; stressed at 5% with no compensation"),
+    ("deemed_energy_share", "Curtailment paid as deemed energy", "%", "ILLUS", "Full compensation assumed; the actual PPA deemed-energy regime must be confirmed"),
     ("om_usd_per_kwac", "O&M cost", "USD/kWac/yr", "ILLUS", "Low-cost GCC O&M; no public contract data"),
     ("insurance_pct_epc", "Insurance", "% EPC/yr", "ILLUS", "Operational all-risks + BI"),
     ("land_lease_usd_m", "Land lease", "USD m/yr", "ILLUS", "Government land lease; terms not public"),
@@ -129,16 +146,24 @@ ASSUMPTION_REGISTER = [
     ("inverter_replacement_usd_m", "Inverter replacement", "USD m", "ILLUS", "~3% of EPC mid-life"),
     ("inverter_replacement_years", "Inverter replacement timing", "op. years", "ILLUS", "Pre-funded by a maintenance reserve account (MRA) accrued from COD"),
     ("receivable_days", "Receivable days", "days", "ILLUS", "Monthly invoicing, ~45 days to cash"),
-    ("epc_usd_m", "EPC contract price", "USD m", "BENCH", "USD 360/kWac (~277/kWdc). Sudair cost ~USD 616/kWac (2021) [S1]; IRENA 2024 global avg USD 691/kW [S7]; 15 GW KSA portfolio ~USD 547/kW total [S11]"),
+    ("epc_usd_m", "EPC contract price", "USD m", "BENCH", "USD 360/kWac (~277/kWdc). Sudair cost ~USD 616/kWac (2021) [S1]; IRENA 2024 global avg USD 691/kW [S7]; 15 GW KSA portfolio ~USD 547/kW total [S11]; Round 6 USD 2.4bn for 4.5 GW incl. 1.5 GW wind = ~USD 533/kW blended [S18]"),
     ("development_usd_m", "Development & owner's costs", "USD m", "ILLUS", "3% of EPC"),
     ("grid_interconnection_usd_m", "Grid interconnection", "USD m", "ILLUS", "Project substation and OHL"),
     ("contingency_pct_epc", "Contingency", "% EPC", "ILLUS", "Fixed-price EPC, low contingency"),
+    ("delay_ld_usd_m_per_q", "EPC delay liquidated damages", "USD m/quarter", "ILLUS", "Sized at about one quarter of senior interest plus fixed opex; paid for contractor delay only, not grid delay"),
+    ("ld_cap_pct_epc", "Delay LD cap", "% EPC", "ILLUS", "Assumed; the actual cap comes from the EPC contract"),
     ("foreign_ownership", "Foreign shareholding", "%", "ILLUS", "Mixed Saudi/foreign consortium"),
     ("cit_rate", "Corporate income tax (foreign share)", "%", "PUBLIC", "20% [S8][S9]"),
-    ("zakat_rate", "Zakat (Saudi share)", "%", "PUBLIC", "2.5% of zakat base [S8]; simplified to taxable income in model"),
+    ("zakat_rate", "Zakat (Saudi share)", "%", "PUBLIC", "2.5% per Hijri year [S8]; pro-rated x 365/354 for a Gregorian year [S15]. Applied to a simplified base: net profit + opening net current assets, floored at net profit"),
     ("loss_utilisation_cap", "Loss carry-forward cap", "% of profit", "PUBLIC", "KSA limits utilisation to 25% of year's taxable profit [S8]"),
-    ("tax_depreciation_years", "Tax depreciation life", "years", "ILLUS", "Straight-line simplification of KSA declining-balance groups"),
+    ("tax_depreciation_method", "Tax depreciation method", "-", "PUBLIC", "KSA tax depreciation is declining balance by asset group [S16]"),
+    ("tax_depreciation_rate", "Declining-balance rate", "%/yr", "ILLUS", "Whole plant in one plant-and-machinery pool at 25%. Buildings at 5% are confirmed [S16]; the 25% rate is from analyst knowledge of the Income Tax Law and needs tax advice"),
+    ("tax_depreciation_years", "Tax depreciation life (straight-line option)", "years", "ILLUS", "Used only if the method is set to straight-line"),
+    ("tax_payment_lag", "Tax paid after year-end", "-", "PUBLIC", "Return and final payment due within 120 days of year-end [S17]. Advance payments are not modelled"),
     ("base_rate", "Swapped base rate", "%", "BENCH", "30-day avg SOFR ~3.92% (Nov-2026) [S10]; long-dated swap assumed 3.75%"),
+    ("day_count", "Interest day count", "-", "ILLUS", "ACT/360, the usual USD loan-market convention"),
+    ("equity_funding", "Equity funding order", "-", "ILLUS", "Pro-rata in base; upfront and back-ended (debt first) options for comparison"),
+    ("tranches", "Senior tranches", "share, margin adj.", "ILLUS", "Commercial / ECA-covered / Islamic split and pricing are illustrative; the weighted margin adjustment nets to zero"),
     ("margin_steps", "Senior margin schedule", "%", "ILLUS", "100-145 bps step-ups; GCC IPP margins are not publicly disclosed"),
     ("hedge_ratio", "Interest-rate hedge ratio", "%", "ILLUS", "Lenders typically require 75-100% hedging; post-close rate shocks hit only the unhedged share"),
     ("upfront_fee", "Upfront fee", "% of debt", "ILLUS", "Market convention"),
@@ -182,6 +207,14 @@ SOURCES = [
      "~13.5% tracker gain; 9.4-12.1% bifacial gain (Qatar test site)", "Reported via web search summary"),
     ("S14", "Global Solar Atlas", "World Bank / Solargis", "https://globalsolaratlas.info",
      "Recommended for site-specific PVOUT; NOT queried for this model", "Not used for any number"),
+    ("S15", "Saudi Minister of Finance approves new Zakat Implementing Regulation", "KPMG", "https://kpmg.com/sa/en/insights/tax-insights/tax-alert-saudi-minister-of-finance-approves-new-zakat-implementing-regulation.html",
+     "Zakat at 2.5% for a Hijri year, pro-rated by days for a Gregorian year (~2.577%)", "Reported via web search summary; exact figure depends on the Hijri year length"),
+    ("S16", "Saudi Arabia - Deductions", "PwC Worldwide Tax Summaries", "https://taxsummaries.pwc.com/saudi-arabia/corporate/deductions",
+     "Tax depreciation by asset category on the declining-balance method; fixed buildings 5%", "Search summary; other group rates not confirmed"),
+    ("S17", "Saudi Arabia - Tax administration", "PwC Worldwide Tax Summaries", "https://taxsummaries.pwc.com/saudi-arabia/corporate/tax-administration",
+     "Return and final tax due within 120 days of year-end; three advance payments", "Reported via web search summary"),
+    ("S18", "Saudi Arabia awards 4.5 GW renewable energy projects", "Zawya", "https://www.zawya.com/en/projects/utilities/saudi-arabia-awards-45-gw-renewable-energy-projects-jugjnz9i",
+     "Round 6 total investment > SAR 9bn (~USD 2.4bn) for 3 GW solar + 1.5 GW wind", "Search summary attributes this to a Ministry of Energy statement; page not opened, confirm"),
 ]
 
 

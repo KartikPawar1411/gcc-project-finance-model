@@ -12,7 +12,7 @@ from . import construction, debt as dm, opex as ox, returns as rt, revenue as rv
 from .assumptions import BASE, Assumptions
 from .cfads import cfads as calc_cfads
 from .dsra import dsra_target
-from .tax import depreciation, tax
+from .tax import tax
 from .timeline import build_timeline
 from .waterfall import run_waterfall
 
@@ -43,9 +43,10 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
     c = tl.cod_idx
 
     # --- Operations (independent of financing) ---------------------------------------
-    gen = rv.generation_gwh(a, tl)
+    gen_potential = rv.generation_gwh(a, tl)
+    gen, paid_gwh = rv.delivered_and_paid_gwh(a, gen_potential)
     tariff = rv.tariff(a, tl) * tl.ops
-    revenue = rv.revenue_usd_m(gen, tariff)
+    revenue = rv.revenue_usd_m(paid_gwh, tariff)
     opex_lines = ox.opex(a, tl)
     total_opex = sum(opex_lines.values())
     ebitda = revenue - total_opex
@@ -57,10 +58,14 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
         d_wc_cfads[c] -= wc_initial
     sustaining, inverter, mra = ox.maintenance_capex(a, tl)
     maint = sustaining + mra                      # CFADS charge
+    maint_exp = sustaining + inverter             # P&L / tax expense when incurred
+    mra_bal = np.cumsum(mra - inverter)
     spend = construction.capex_schedule(a, tl)
+    lds = construction.delay_lds(a)
+    ld_cf = np.where(np.arange(tl.n) == c - 1, lds, 0.0)
 
     # --- Unlevered project view --------------------------------------------------------
-    _, tax_unlev = tax(a, tl, ebitda, np.zeros(tl.n), depreciation(a, tl, spend.sum()))
+    tax_unlev = tax(a, tl, ebitda, np.zeros(tl.n), spend.sum() - lds, maint_exp, wc_bal + mra_bal)["tax_paid"]
     cfads_unlev = calc_cfads(ebitda, tax_unlev, d_wc, maint)
 
     # --- Financing loop ---------------------------------------------------------------------
@@ -71,13 +76,13 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
     start, end = dm.window(tl, c, a.debt_tenor_years)
 
     debt = 0.6 * spend.sum() if fixed_debt is None else fixed_debt.amount
-    dsra_init, interest_ops = 0.0, np.zeros(tl.n)
+    dsra_init, interest_ops, dsra_bal, tax_prev = 0.0, np.zeros(tl.n), np.zeros(tl.n), np.zeros(tl.n)
     capacity, refi = np.nan, dict(done=False, proceeds=np.zeros(tl.n), draw=np.zeros(tl.n))
     for it in range(1, max_iter + 1):
         f = construction.fund_construction(a, tl, spend, debt, dsra_init, rate_q, wc_initial)
-        dep = depreciation(a, tl, f["uses_total"] - dsra_init - wc_initial)
-        taxable, tax_paid = tax(a, tl, ebitda, interest_ops, dep)
-        cf = calc_cfads(ebitda, tax_paid, d_wc_cfads, maint)
+        cap_cost = f["uses_total"] - dsra_init - wc_initial       # capitalised cost (PP&E), net of LDs
+        tx = tax(a, tl, ebitda, interest_ops, cap_cost, maint_exp, wc_bal + mra_bal + dsra_bal)
+        cf = calc_cfads(ebitda, tx["tax_paid"], d_wc_cfads, maint)
 
         if fixed_debt is None:
             new_debt, capacity, ds_target = dm.sculpt(cf, rate_orig, start, end, a.target_dscr,
@@ -104,13 +109,16 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
             k = np.arange(tl.n) - (fixed_debt.cod_idx + shift)
             pf = fixed_debt.principal_frac
             frac = np.where((k >= 0) & (k < len(pf)), pf[np.clip(k, 0, len(pf) - 1)], 0.0)
-            frac[-1] += 1.0 - frac.sum()
+            frac[tl.ppa_end - 1] += 1.0 - frac.sum()
             sch = dm.schedule(tl, rate_q, f["debt_draw"], principal_fixed=frac * new_debt)
 
-        new_dsra = dsra_target(sch["debt_service"], a.dsra_quarters)[c - 1]
+        tgt = dsra_target(sch["debt_service"], a.dsra_quarters)
+        new_dsra = tgt[c - 1]
         new_int = np.where(tl.ops, sch["interest"], 0.0)
-        delta = max(abs(new_debt - debt), abs(new_dsra - dsra_init), np.abs(new_int - interest_ops).max())
-        debt, dsra_init, interest_ops = new_debt, new_dsra, new_int
+        delta = max(abs(new_debt - debt), abs(new_dsra - dsra_init), np.abs(new_int - interest_ops).max(),
+                    np.abs(tx["tax_paid"] - tax_prev).max())
+        debt, dsra_init, interest_ops, tax_prev = new_debt, new_dsra, new_int, tx["tax_paid"]
+        dsra_bal = np.where(np.arange(tl.n) >= c - 1, tgt, 0.0)   # approx. reserve for the zakat base
         if delta < tol:
             break
     else:
@@ -123,31 +131,55 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
     dscr, llcr, plcr = dm.coverage_ratios(tl, cf, ds, sch["opening"], rate_q, maturity_end)
 
     equity_cf = -f["equity_contribution"] + wf["distribution"] - wf["sponsor_cure"]
-    project_cf_post_tax = -spend + cfads_unlev
-    project_cf_pre_tax = -spend + ebitda - d_wc - maint
+    project_cf_post_tax = -spend + ld_cf + cfads_unlev
+    project_cf_pre_tax = -spend + ld_cf + ebitda - d_wc - maint
+
+    # --- Income statement, dividend capacity and balance sheet ------------------------------
+    refi_fee = np.zeros(tl.n)
+    if refi["done"]:
+        refi_fee[refi_idx] = refi["fee"]
+    net_income = ebitda - maint_exp - tx["book_depreciation"] - interest_ops - refi_fee - tx["tax_accrued"]
+    dividends, re = np.zeros(tl.n), 0.0
+    for t in range(tl.n):     # dividends only out of retained earnings; the rest is a return of capital
+        dividends[t] = min(wf["distribution"][t], max(re + net_income[t], 0.0))
+        re += net_income[t] - dividends[t]
+    capital_return = wf["distribution"] - dividends
+    ppe = np.cumsum(spend + f["idc"] + f["commitment_fee"] + f["upfront_fee"] - f["delay_lds"] - tx["book_depreciation"])
+    cash = wf["dsra_close"] + wf["lockup_close"] + mra_bal + f["wc_funding"]   # WC pre-funding held one quarter
+    total_assets = ppe + wc_bal + cash
+    share_capital = np.cumsum(f["equity_contribution"] + wf["sponsor_cure"] - capital_return)
+    retained = np.cumsum(net_income - dividends)
+    total_le = sch["closing"] + tx["tax_payable"] + share_capital + retained
 
     q = pd.DataFrame({
         "date": tl.dates, "year": tl.year, "phase": np.where(tl.ops, "Operations", "Construction"),
         "op_year": tl.op_year,
-        "generation_gwh": gen, "tariff_usd_mwh": tariff, "revenue": revenue,
+        "generation_gwh": gen, "curtailed_gwh": gen_potential - gen, "tariff_usd_mwh": tariff, "revenue": revenue,
         **{f"opex_{k.lower().replace(' ', '_').replace('&', 'and')}": v for k, v in opex_lines.items()},
         "total_opex": total_opex, "ebitda": ebitda,
         "working_capital": wc_bal, "change_in_wc": d_wc_cfads, "initial_wc_funding": f["wc_funding"], "sustaining_capex": sustaining,
         "inverter_replacement": inverter, "mra_contribution": mra, "mra_balance": np.cumsum(mra - inverter),
         "maintenance_capex": maint,
-        "tax_depreciation": dep, "interest_ops": interest_ops, "taxable_income": taxable, "tax_paid": tax_paid,
+        "tax_depreciation": tx["tax_depreciation"], "interest_ops": interest_ops, "taxable_income": tx["taxable_income"],
+        "profit_before_tax": tx["profit_before_tax"],
+        "cit": tx["cit"], "zakat": tx["zakat"], "zakat_base": tx["zakat_base"], "tax_accrued": tx["tax_accrued"],
+        "tax_paid": tx["tax_paid"], "tax_payable": tx["tax_payable"],
         "cfads": cf,
         "capex_spend": spend, "idc": f["idc"], "commitment_fee": f["commitment_fee"],
-        "upfront_fee": f["upfront_fee"], "dsra_initial_funding": f["dsra_funding"],
+        "upfront_fee": f["upfront_fee"], "dsra_initial_funding": f["dsra_funding"], "delay_lds": f["delay_lds"],
         "debt_draw": f["debt_draw"], "equity_contribution": f["equity_contribution"],
-        "rate_all_in_annual": rate_q * 4,
+        "rate_all_in_annual": rate_q / tl.yf,
         "debt_opening": sch["opening"], "refi_draw": sch["refi_draw"], "debt_drawdown": sch["draw"],
         "interest": sch["interest"], "principal": sch["principal"], "debt_closing": sch["closing"],
-        "debt_service": ds, "dscr": dscr, "llcr": llcr, "plcr": plcr,
+        "debt_service": ds, **dm.tranche_split(a, tl, rate_q, sch), "dscr": dscr, "llcr": llcr, "plcr": plcr,
         "dsra_target": target, **{k: v for k, v in wf.items()},
         "refi_proceeds": refi["proceeds"],
         "equity_cf": equity_cf, "project_cf_pre_tax": project_cf_pre_tax,
         "project_cf_post_tax": project_cf_post_tax, "cfads_unlevered": cfads_unlev,
+        "maintenance_expense": maint_exp, "book_depreciation": tx["book_depreciation"], "refi_fee": refi_fee,
+        "net_income": net_income, "dividends": dividends, "capital_return": capital_return,
+        "ppe_net": ppe, "cash_and_reserves": cash, "total_assets": total_assets, "share_capital": share_capital,
+        "retained_earnings": retained, "total_liabilities_and_equity": total_le, "bs_check": total_assets - total_le,
     })
 
     sources, uses = construction.sources_and_uses(a, f, debt)
@@ -162,7 +194,7 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
 
     metrics = {
         "total_uses": total_uses, "debt": debt, "equity": sources["Sponsor equity"],
-        "gearing": debt / total_uses,
+        "gearing": debt / f["uses_total"],
         "debt_to_equity": debt / sources["Sponsor equity"],
         "dscr_debt_capacity": capacity,
         "binding_constraint": ("Fixed (stress)" if fixed_debt is not None
@@ -197,24 +229,33 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
         "refinanced": refi["done"],
         "refi_proceeds": refi["proceeds"].sum(),
         "cost_per_kwac": total_uses / a.capacity_mwac * 1000,
+        "delay_lds": lds,
+        "cit_total": tx["cit"].sum(), "zakat_total": tx["zakat"].sum(),
+        "total_dividends": dividends.sum(), "total_capital_return": capital_return.sum(),
+        "min_share_capital": share_capital.min(),
+        "max_bs_diff": float(np.abs(total_assets - total_le).max()),
     }
     principal_frac = sch["principal"][c:] / debt if debt else np.zeros(tl.n - c)
     return Result(a, q, annual, sources, uses, metrics, FixedDebt(debt, principal_frac, c), it,
                   extra=dict(timeline=tl, refi=refi, rate_q=rate_q, maturity_end=maturity_end))
 
 
+BALANCE_COLS = ["debt_closing", "dsra_close", "lockup_close", "working_capital", "dsra_target", "mra_balance",
+                "tax_payable", "ppe_net", "cash_and_reserves", "total_assets", "share_capital", "retained_earnings",
+                "total_liabilities_and_equity", "bs_check"]
 FLOW_COLS_EXCLUDE = {"op_year", "tariff_usd_mwh", "rate_all_in_annual", "dscr", "llcr", "plcr", "dscr_ttm",
-                     "lockup_active", "working_capital", "debt_opening", "debt_closing", "dsra_open", "dsra_close",
-                     "lockup_open", "lockup_close", "dsra_target", "mra_balance"}
+                     "lockup_active", "debt_opening", "dsra_open", "lockup_open", "zakat_base", *BALANCE_COLS}
 
 
 def annualise(q: pd.DataFrame) -> pd.DataFrame:
-    flows = [c for c in q.columns if c not in FLOW_COLS_EXCLUDE | {"date", "year", "phase"}]
+    balances = BALANCE_COLS + [c for c in q.columns if c.startswith("debt_closing_")]
+    flows = [c for c in q.columns if c not in FLOW_COLS_EXCLUDE | {"date", "year", "phase", *balances}]
     g = q.groupby("year")
     ann = g[flows].sum()
     ann["debt_opening"] = g["debt_opening"].first() - g["refi_draw"].first()   # = prior year closing
-    for col in ["debt_closing", "dsra_close", "lockup_close", "working_capital", "dsra_target", "mra_balance"]:
+    for col in balances:
         ann[col] = g[col].last()
+    ann["zakat_base"] = g["zakat_base"].max()
     with np.errstate(divide="ignore", invalid="ignore"):   # realised average tariff
         ann["tariff_usd_mwh"] = np.where(ann["generation_gwh"] > 0, ann["revenue"] / ann["generation_gwh"] * 1000, 0.0)
     with np.errstate(divide="ignore", invalid="ignore"):

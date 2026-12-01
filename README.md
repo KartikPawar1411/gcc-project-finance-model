@@ -19,13 +19,14 @@ generated from one Python engine: an Excel model, a Streamlit dashboard, lender 
 | Capacity | 1,500 MWac / 1,950 MWp, single-axis tracker, bifacial |
 | PPA | 25-year BOO, flat USD 14.50/MWh (between public Round 6 awards of 13.61 and 14.87) |
 | Financial close / COD | Jan-2027 / Jan-2029 (8-quarter build) |
-| Total project cost | USD 667.0m (USD 445/kWac), including IDC, fees, DSRA and initial working capital |
-| Senior debt / equity | USD 533.6m / USD 133.4m: **80% gearing, and the gearing cap is the binding constraint** |
-| Debt terms | Sculpted at 1.20x P50 DSCR, 23 years from COD, 2-year PPA tail, swap 3.75% + 100-145 bp |
-| DSCR (min = avg) / LLCR / PLCR | **1.30x** / 1.30x / 1.35x |
-| Project IRR (unlevered) | 6.36% pre-tax / **5.68%** post-tax |
-| Equity IRR (levered, post-tax) | **7.90%**; 2.77x multiple; 13.5-year payback from FC |
-| Break-evens | Tariff for an 8% equity IRR is USD 14.53/MWh. Debt still covers 1.00x with a 17.7% generation shortfall or a 60% opex increase |
+| Total project cost | USD 668.1m (USD 445/kWac), including IDC, fees, DSRA and initial working capital |
+| Senior debt / equity | USD 534.5m / USD 133.6m: **80% gearing, and the gearing cap is the binding constraint** |
+| Debt terms | Sculpted at 1.20x P50 DSCR, 23 years from COD, 2-year PPA tail, swap 3.75% + 100-145 bp, ACT/360; commercial / ECA / Islamic tranches pari passu |
+| DSCR (min = avg) / LLCR / PLCR | **1.28x** / 1.28x / 1.32x |
+| Tax | CIT USD 45.0m (declining-balance depreciation, 25% loss-utilisation cap) and zakat USD 12.5m over the life, paid in Q2 of the following year |
+| Project IRR (unlevered) | 6.36% pre-tax / **5.85%** post-tax |
+| Equity IRR (levered, post-tax) | **7.34%**; 2.59x multiple; 14.0-year payback from FC; USD 133.6m of the USD 346.0m distributed is a return of capital, not a dividend |
+| Break-evens | Tariff for an 8% equity IRR is USD 14.70/MWh. Debt still covers 1.00x with a 15.1% generation shortfall or a 54% opex increase |
 
 Run `python build_outputs.py` to regenerate the full numbers in `outputs/`.
 
@@ -36,7 +37,7 @@ Requires Python 3.11 or newer. It was developed on Python 3.15 for Windows.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m pytest                       # 44 tests
+.venv\Scripts\python -m pytest                       # 55 tests
 .venv\Scripts\python build_outputs.py                # Excel, memos, deck, CSVs -> outputs/
 .venv\Scripts\python -m streamlit run app/dashboard.py
 ```
@@ -51,7 +52,7 @@ from pfmodel.model import run_model
 
 r = run_model(BASE.with_(tariff_usd_mwh=14.0, capex_overrun=0.10))
 r.metrics["equity_irr"], r.metrics["min_dscr"]
-r.q        # quarterly model (65 columns)
+r.q        # quarterly model, including income statement and balance sheet
 r.annual   # annual reporting view
 ```
 
@@ -59,7 +60,7 @@ r.annual   # annual reporting view
 
 | # | Deliverable | File |
 |---|---|---|
-| 1 | Integrated financial model (Excel) | `outputs/gcc_solar_project_finance_model.xlsx` |
+| 1 | Integrated financial model (Excel) | `outputs/gcc_solar_project_finance_model.xlsx` (operations driven by named inputs on `Drivers`) |
 | 2 | Interactive dashboard | `app/dashboard.py` |
 | 3 | Sources and uses | Excel `Sources_Uses`; `outputs/analysis_pack.md` §1 |
 | 4 | Debt sizing and sculpting | Excel `Debt_Sizing`, `Debt_Quarterly`; analysis pack §2 |
@@ -85,17 +86,17 @@ gcc-project-finance-model/
 │   ├── construction.py         capex S-curve, IDC/fee funding loop, sources & uses
 │   ├── revenue.py              generation, degradation, PPA revenue
 │   ├── opex.py                 opex, maintenance reserve (MRA), working capital
-│   ├── tax.py                  depreciation, CIT (foreign share) + zakat (Saudi share)
+│   ├── tax.py                  book/tax depreciation, CIT (foreign share), zakat base (Saudi share), payment lag
 │   ├── cfads.py                CFADS
 │   ├── debt.py                 rates, sculpting, corkscrew, refinancing, DSCR/LLCR/PLCR
 │   ├── dsra.py                 DSRA target
 │   ├── waterfall.py            DSRA, lock-up, sponsor cure, distributions
 │   ├── returns.py              IRR, NPV, multiple, payback
-│   ├── model.py                orchestrator + circularity solver
+│   ├── model.py                orchestrator, circularity solver, income statement, balance sheet
 │   ├── scenarios.py            cases, single-factor stresses, tornado
 │   ├── sensitivity.py          2-D tables, debt-sizing engine, break-even solver
 │   ├── financing.py            capital-structure comparison
-│   ├── checks.py               21 integrity checks
+│   ├── checks.py               26 integrity checks
 │   └── reporting/              analysis bundle, Excel, memos, PowerPoint
 ├── app/dashboard.py            Streamlit + Plotly dashboard
 ├── tests/                      pytest suite
@@ -123,6 +124,13 @@ The full module diagram is in [docs/architecture.md](docs/architecture.md).
 - **Two views of every stress.** *Re-sized* re-sculpts the debt, which shows the sponsor's maximum debt capacity before
   close. *Debt held* keeps the base debt package, which is the lender's downside view after close. Post-close rate
   shocks affect only the unhedged 10% of debt.
+- **Tax.** CIT on the foreign share uses KSA declining-balance depreciation and the 25% loss-utilisation cap. Zakat on
+  the Saudi share uses a simplified balance-sheet base (net profit + opening net current assets, floored at net profit).
+  Tax is paid in Q2 of the following year.
+- **Financial statements.** Income statement and balance sheet every quarter, balanced to zero. Distributions are
+  dividends only up to retained earnings; the rest is a return of capital.
+- **Options** (off or neutral in base): merchant tail after the PPA, grid curtailment with deemed-energy compensation,
+  EPC delay LDs, equity-first or debt-first funding, 30/360 day count, straight-line tax depreciation.
 - **Returns.** Unlevered project IRR (pre- and post-tax) is shown separately from levered equity IRR, along with NPV,
   multiple, payback and cash yield.
 
@@ -130,20 +138,23 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 
 ## Validation
 
-- **21 integrity checks on every run:** sources = uses; debt, DSRA, lock-up and MRA corkscrews; waterfall
-  reconciliation by quarter and over the project life; debt fully repaid by maturity; no negative balances or negative
-  principal; DSCR re-computation; NPV at IRR = 0; gearing within the cap; construction draws only before COD;
-  convergence.
-- **44 pytest tests.** These include closed-form IRR answers, PV of debt service = debt, a hand calculation of year-1
-  generation, the blended tax rate, LLCR = DSCR for uncapped sculpting, and all 21 checks across every scenario,
-  stress and financing structure, in both the re-sized and debt-held views (36 model runs).
-- **Excel cross-check.** The workbook was recalculated in Microsoft Excel. Excel's own `IRR`, `NPV`, corkscrew and
-  sources = uses formulas match the engine to about 1e-12.
+- **26 integrity checks on every run:** sources = uses; debt, DSRA, lock-up, MRA and tax-payable corkscrews; balance
+  sheet balances in every quarter; waterfall reconciliation by quarter and over the project life; debt repaid within the
+  PPA term; no negative balances or negative principal; dividends only out of retained earnings; PP&E fully
+  depreciated; tranche interest = total interest; DSCR re-computation; NPV at IRR = 0; gearing within the cap;
+  construction draws only before COD; convergence.
+- **55 pytest tests.** These include closed-form IRR answers, PV of debt service = debt, a hand calculation of year-1
+  generation, CIT on the foreign share, the declining-balance and loss-cap rules, the zakat base floor and rate, tax
+  paid in Q2, dividend classification, merchant tail, funding order, ACT/360, delay LDs, deemed energy, LLCR = DSCR
+  for uncapped sculpting, and all 26 checks across every scenario, stress and financing structure in both the
+  re-sized and debt-held views (40 model runs).
+- **Excel cross-check.** The workbook was recalculated in Microsoft Excel. All ~1,140 live formulas, including Excel's
+  own `IRR` and `NPV` and the operations lines driven by named inputs, match the engine's values to within 1e-9.
 
 ## Data sources and assumptions
 
-- [docs/source_register.md](docs/source_register.md) lists 14 public sources: ACWA Power, PIF, Masdar, SPPC Round 6
-  award coverage, IRENA, PwC, MISA, FRED and pv magazine. Each source has a verification status. The facts were
+- [docs/source_register.md](docs/source_register.md) lists 18 public sources: ACWA Power, PIF, Masdar, SPPC Round 6
+  award coverage, IRENA, PwC, KPMG, MISA, FRED, Zawya and pv magazine. Each source has a verification status. The facts were
   gathered from web-search summaries, and the primary documents should be read before relying on them.
 - [docs/assumption_register.md](docs/assumption_register.md) lists every input with its value, classification and
   basis.
@@ -152,25 +163,26 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 
 ## Limitations
 
-- **The total cost of USD 445/kWac is below every public benchmark** (Sudair ~616, IRENA 2024 global 691, and the
-  KSA 15 GW portfolio ~547 including wind). It reflects post-2023 module prices, but it is aggressive and needs EPC
-  bids to confirm it.
-- **Zakat** is applied to taxable income instead of the balance-sheet zakat base. Tax depreciation is straight-line,
-  not the KSA declining-balance groups, and tax is paid in the year it accrues.
-- **No terminal value or merchant tail** after the PPA expires. That is conservative for the sponsor case.
-- **Equity funds pro-rata with debt.** The model has no equity bridge or shareholder loans, and no retained-earnings
-  test on dividends.
-- **Rates** compound quarterly at a simple rate with no day count, and there is a single senior tranche (no
-  ECA/commercial/Islamic split).
-- **Not modelled:** EPC delay liquidated damages, insurance recoveries and curtailment compensation.
-- **The Excel workbook is an export.** Derived lines (subtotals, CFADS, corkscrew, DSCR, waterfall, IRR) are live
-  formulas, but the input lines are engine values. It is not a standalone formula-driven model with its own
-  circularity switch.
+- **The total cost of USD 445/kWac is below every public benchmark** (Sudair ~616, IRENA 2024 global 691, the KSA
+  15 GW portfolio ~547 and Round 6 ~533 blended, both including wind). It reflects post-2023 module prices, but it is
+  aggressive and needs EPC bids to confirm it.
+- **Tax is simplified.** The whole plant sits in one declining-balance pool at 25%. Only the 5% building rate was
+  confirmed from a public source, so the asset-group allocation needs tax advice; straight-line is an option. The
+  zakat base leaves out the detailed adjustments in the zakat regulations, and advance CIT payments are not modelled.
+- **Tranches are pro-rata and pari passu.** They have no separate tenors, no ECA premium and no Islamic-structure
+  mechanics (Ijara rent is treated as interest).
+- **Back-ended equity has no LC cost**, and returns of capital are not split between share capital and shareholder loans.
+- **The merchant tail is a placeholder.** KSA has no merchant market, so it stands for an uncontracted extension at an
+  assumed price, and it is off in the base case.
+- **Not modelled:** insurance recoveries, deemed-COD payments from the offtaker, and P90 sizing (it needs an energy
+  yield report).
+- **The Excel workbook is a hybrid.** Operations lines recalculate from named inputs on `Drivers` when COD falls on
+  1 January. Tax, financing, the waterfall and the balance sheet balances are engine values with live subtotals and
+  checks. It has no circularity switch of its own.
 
 ## Possible extensions
 
 - Lender sizing on the lower of P50 at 1.20x and P90 (1-year) at 1.00-1.05x, using an energy yield report.
-- A full KSA zakat base and declining-balance tax depreciation.
-- Multiple tranches (ECA, commercial, Islamic) with separate margins and tenors.
+- Tranches with separate tenors and amortisation (ECA vs commercial), ECA premium and Islamic Ijara mechanics.
 - A UAE (EWEC) variant: 30-year PPA and 9% UAE corporate tax.
 - Monte Carlo on yield, availability and degradation.

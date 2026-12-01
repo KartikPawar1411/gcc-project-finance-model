@@ -4,8 +4,9 @@
 
 * **Project**: Project Rimal, a hypothetical 1,500 MWac / 1,950 MWp single-axis-tracker bifacial PV IPP in Saudi Arabia,
   selling all output to a state single buyer (SPPC-style) under a 25-year build-own-operate PPA at a flat USD tariff.
-* **Periodicity**: quarterly from financial close (1-Jan-2027) to PPA expiry (scheduled COD + 25 years); annual view
-  for reporting. Array length is fixed, so a delay shortens operations instead of extending the model.
+* **Periodicity**: quarterly from financial close (1-Jan-2027) to PPA expiry (scheduled COD + 25 years), plus an
+  optional merchant tail (off in base); annual view for reporting. Array length is fixed, so a delay shortens
+  operations instead of extending the model. Interest accrues on ACT/360 (30/360 option).
 * **Currency**: USD millions. SAR is pegged at 3.75/USD, so SAR costs are treated as USD costs.
 * **Classification**: every input is tagged PUBLIC / BENCH / ILLUS in `pfmodel/assumptions.py` and `docs/assumption_register.md`.
 
@@ -31,22 +32,24 @@ Assumptions -> Timeline -> Capex S-curve ------------------------------+
 | # | Schedule | Method |
 |---|---|---|
 | 1 | Construction | Capex S-curve over 8 quarters; a construction delay stretches the cumulative curve; grid/COD delay adds idle quarters with IDC |
-| 2 | Sources & uses | Uses = hard costs + IDC + upfront + commitment fees + initial DSRA + initial WC; sources = debt + equity, pro-rata draws |
+| 2 | Sources & uses | Uses = hard costs + IDC + upfront + commitment fees + initial DSRA + initial WC; sources = debt + equity + EPC delay LDs (contractor delay only, capped). Funding order: pro-rata, equity first or debt first |
 | 3 | Capex | EPC + contingency + development + grid + land, x (1 + overrun) |
-| 4 | Revenue | Generation x tariff; tariff flat unless escalation set |
-| 5 | Generation | MWp x P50 yield x seasonality x availability x (1 - degradation)^(op year - 1) |
+| 4 | Revenue | (Delivered + curtailed x deemed-energy share) x tariff; tariff flat unless escalation set; merchant price after PPA expiry |
+| 5 | Generation | MWp x P50 yield x seasonality x availability x (1 - degradation)^(op year - 1) x (1 - curtailment) |
 | 6 | Opex | O&M, insurance, land, G&A; inflated by calendar year |
 | 7 | EBITDA | Revenue - opex |
-| 8 | Tax | Taxable = EBITDA - straight-line depreciation - interest; annual; losses carried forward with 25% utilisation cap; rate = foreign share x 20% CIT + Saudi share x 2.5% zakat |
+| 8 | Tax | CIT: taxable = EBITDA - maintenance - declining-balance tax depreciation - interest; annual; losses carried forward with a 25% utilisation cap; foreign share x 20%. Zakat: Saudi share x 2.5777% x max(net profit + opening net current assets, net profit, 0). Paid in Q2 of the following year |
 | 9 | Working capital | Receivable / payable days; first-quarter build funded at COD; unwinds at expiry |
 | 10 | CFADS | EBITDA - tax paid - dWC - sustaining capex - MRA contribution |
 | 11 | Debt drawdown | Pro-rata with equity at the solved gearing |
 | 12 | Repayment | Sculpted: DS_t = CFADS_t / DSCR x scale; principal = DS - interest |
-| 13 | Interest | Opening balance x (swap + margin step-up) / 4; construction interest capitalised |
+| 13 | Interest | Opening balance x (swap + margin step-up + weighted tranche adjustment) x ACT/360 year fraction; construction interest capitalised; reported by tranche (pari passu, pro-rata) |
 | 14 | DSRA | Target = next 2 quarters' DS; funded at COD; top-up/release/draw in waterfall |
 | 15 | Waterfall | CFADS -> DS -> (shortfall: lock-up acct, DSRA, sponsor cure) -> DSRA top-up -> lock-up test -> distribution |
 | 16 | Equity cash flows | -contributions + distributions - cures |
 | 17 | Returns | Quarterly IRR by bisection, annualised (1+r)^4-1; NPV at cost of equity; multiple; payback |
+| 18 | Income statement | Net income = EBITDA - maintenance - book depreciation (straight-line to end of life) - interest - refinancing fee - tax accrued; dividends only out of retained earnings, the rest is a return of capital |
+| 19 | Balance sheet | PP&E + working capital + reserve cash = debt + tax payable + share capital + retained earnings, checked every quarter |
 
 ## 4. Debt sizing and sculpting
 
@@ -73,6 +76,23 @@ the unhedged share `(1 - hedge_ratio)`.
 
 **Refinancing.** At the start of operating year N the outstanding balance is replaced by a new loan sculpted at the
 refinancing DSCR and lower margin; net proceeds (new debt - balance - fee) go to equity.
+
+**Tax.** KSA taxes the foreign share at 20% CIT and the Saudi share through zakat. Tax depreciation uses the
+declining-balance method on one plant-and-machinery pool (rate 25%, an assumption that needs tax advice); the
+residual is written off at the end of life. Front-loaded deductions create early losses, and because losses can
+shelter at most 25% of a year's profit, much of the shield is deferred or lost. The zakat base is simplified to
+net profit plus opening net current assets (for an SPV, equity + long-term debt - fixed assets), floored at net
+profit, which is the regulatory minimum. The rate is 2.5% x 365/354 for a Gregorian year. The year's liability is
+paid about 120 days after year-end (Q2), so CFADS benefits from the deferral; advance CIT payments are not modelled.
+
+**Funding order.** Pro-rata draws at the solved gearing (base), equity first, or debt first (back-ended equity,
+normally backed by an LC whose cost is not modelled). Debt first raises IDC but improves the equity IRR.
+
+**Delay LDs.** A contractor delay earns delay LDs at a fixed rate per quarter up to a cap on the EPC price. They are
+received at COD and reduce funded uses and capitalised cost. A grid or COD delay earns none.
+
+**Tranches.** Commercial, ECA-covered and Islamic (Ijara) tranches are drawn and repaid pro-rata and rank pari passu,
+so sizing is unchanged; each pays its own margin adjustment, and the weighted adjustment feeds the all-in rate.
 
 ## 5. Ratios
 
@@ -101,14 +121,15 @@ stresses; a bisection solver finds break-evens (e.g. the tariff at which equity 
 
 ## 8. Validation
 
-* 21 automated integrity checks per run (`pfmodel/checks.py`), enforced for every scenario in `tests/`.
+* 26 automated integrity checks per run (`pfmodel/checks.py`), enforced for every scenario in `tests/`, including
+  balance sheet = 0 in every quarter, tax payable settled, PP&E fully depreciated and tranche interest summing to total.
 * Independent tests: closed-form IRR, PV of debt service = debt, year-1 generation hand calculation, blended tax rate.
-* Excel workbook recalculated in Microsoft Excel: Excel's own `IRR`, `NPV`, corkscrew and sources = uses formulas match
-  the engine to ~1e-12.
+* Excel workbook recalculated in Microsoft Excel: all ~1,140 live formulas, including the operations lines driven by
+  the named inputs on the `Drivers` sheet, match the engine's cached values to within 1e-9.
 
 ## 9. Simplifications (see README "Limitations")
 
-Zakat applied to taxable income instead of the balance-sheet zakat base; straight-line tax depreciation; tax paid in the
-year it accrues; quarterly simple-rate compounding (no day count); pro-rata equity (no equity bridge or back-ended equity);
-no terminal value or merchant tail; no shareholder loans or dividend-capacity (retained earnings) restrictions; EPC delay
-LDs and insurance recoveries not modelled.
+Zakat base simplified (no detailed adjustments under the zakat regulations); one tax depreciation pool; no advance CIT
+payments; tranches pro-rata (no separate tenors or ECA premium); no LC cost for back-ended equity; capital returns are
+not split between share capital and shareholder loans; insurance recoveries and deemed-COD payments not modelled; the
+Excel workbook recalculates operations from its own inputs but takes tax, financing and the waterfall from the engine.
