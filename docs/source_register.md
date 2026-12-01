@@ -1,0 +1,20 @@
+# Data Source Register
+
+Generated from `pfmodel/assumptions.py`. Facts were gathered through web search summaries in Dec-2026; the *verification* column states how far each was checked. Primary documents should be reviewed before any reliance.
+
+| id | title | publisher | url | supports | verification |
+|---|---|---|---|---|---|
+| S1 | Sudair PV IPP project page | ACWA Power | https://acwapower.com/en/what-we-do/projects/sudair-pv-ipp/ | 1,500 MW; PPA-BOO-25 yr with SPPC; project cost USD 924m | Reported via web search summary |
+| S2 | Sudair Solar PV project press release (2021) | Public Investment Fund | https://pif.gov.sa/en/news-and-insights/press-releases/2021/solar-pv-project | Tariff 1.239 USc/kWh | Reported via web search summary |
+| S3 | Financial close for 1.5 GW solar PV project in Saudi Arabia (16-Aug-2021) | pv magazine | https://pv-magazine.com/2021/08/16/financial-close-for-1-5-gw-solar-pv-project-in-saudi-arabia | Sudair financial close; press reports a 28-year soft mini-perm structure | Tenor detail from search summary; confirm in primary text |
+| S4 | SPPC awards 4.5 GW under sixth round of NREP (Oct-2025) | Power Line / TaiyangNews | https://powerline.net.in/2025/10/31/sppc-awards-4-5-gw-under-sixth-round-of-national-renewable-energy-programme/ | Round 6 LCOEs: Najran 1.09682, Ad Darb 1.36070, Samtah 1.48678 USc/kWh | Reported via web search summary |
+| S5 | Masdar awarded 1,400 MW Najran and 600 MW Jizan solar projects | Masdar | https://masdar.ae/en/news/newsroom/masdar-awarded-solar-projects-in-saudi-arabia | 25-year BOO PPA with SPPC; COD expected H1-2028 (trade press) | Reported via web search summary |
+| S6 | Al Dhafra Solar PV factsheet | Masdar | https://masdar.ae/-/media/corporate-revamp/projects/downloads/al-dhafra-solar-pv/al-dhafra-factsheet-en.pdf | UAE comparator: 2 GW, 1.35 USc/kWh, 30-year PPA with EWEC | Reported via web search summary |
+| S7 | Renewable Power Generation Costs in 2024 | IRENA | https://www.irena.org/publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024 | Utility PV global weighted-average installed cost USD 691/kW; LCOE USD 0.043/kWh | Reported via web search summary |
+| S8 | Saudi Arabia - Taxes on corporate income | PwC Worldwide Tax Summaries | https://taxsummaries.pwc.com/saudi-arabia/corporate/taxes-on-corporate-income | 20% CIT on foreign share; 2.5% zakat on Saudi share; loss utilisation rules | Rates via search summary; 25% loss cap from analyst knowledge - confirm |
+| S9 | Tax laws and regulations overview | Ministry of Investment (MISA) | https://eservices.misa.gov.sa/en/resources/taxLawsRegulationOverview | 20% CIT on foreign partners' share | Reported via web search summary |
+| S10 | 30-Day Average SOFR (SOFR30DAYAVG) | FRED, St. Louis Fed | https://fred.stlouisfed.org/graph?graph_id=1588082 | ~3.92% on 12-Nov-2026 | Reported via web search summary |
+| S11 | Saudi Arabia secures financing for 15 GW of new solar and wind capacity (1-Dec-2025) | pv magazine | https://www.pv-magazine.com/2025/12/01/saudi-arabia-secures-financing-for-15-gw-of-new-solar-and-wind-capacity/ | USD 5.9bn senior debt; total investment USD 8.2bn (theenergyyear.com) => ~72% debt | Reported via web search summary |
+| S12 | ACWA Power, Badeel, SAPCO financial close on PV projects (2024) | Gulf Business | https://gulfbusiness.com/en/2024/energy/acwa-power-badeel-sapco-get-financial-close-on-pv-projects | 4.5 GW package financing duration 27.75 years (press) | Tenor attribution from search summary; confirm |
+| S13 | 20-month field tests: tracker bifacial PV vs fixed tilt in desert | pv magazine | https://www.pv-magazine.com/2026/05/01/20-month-field-tests-show-tracker-based-bifacial-pv-outpeforms-fixed-tilt-counterparts-with-13-5-higher-ouput-in-desert-enviroments/ | ~13.5% tracker gain; 9.4-12.1% bifacial gain (Qatar test site) | Reported via web search summary |
+| S14 | Global Solar Atlas | World Bank / Solargis | https://globalsolaratlas.info | Recommended for site-specific PVOUT; NOT queried for this model | Not used for any number |

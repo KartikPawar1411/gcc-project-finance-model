@@ -1,0 +1,46 @@
+# Assumption Register
+
+Generated from `pfmodel/assumptions.py`. PUBLIC = publicly reported fact; BENCH = market benchmark derived from public data; ILLUS = illustrative assumption (not transaction data). Source ids refer to the [data source register](source_register.md).
+
+| field | description | unit | value | classification | basis |
+|---|---|---|---|---|---|
+| capacity_mwac | Contracted AC capacity | MWac | 1500.0 | BENCH | Scale in line with Sudair 1,500 MW [S1] and Najran 1,400 MW [S4] |
+| dc_ac_ratio | DC/AC ratio | x | 1.3 | ILLUS | Typical for tracker plants; site design not available |
+| financial_close | Financial close | date | 2027-01-01 | ILLUS | Hypothetical timetable |
+| construction_quarters | Construction period | quarters | 8 | BENCH | Najran: award Oct-2025, COD expected H1-2028 [S5] |
+| ppa_term_years | PPA term (BOO) | years | 25 | PUBLIC | SPPC solar PPAs are 25-year BOO [S1][S5] |
+| tariff_usd_mwh | Flat PPA tariff | USD/MWh | 14.5 | BENCH | Between Round 6 awards Ad Darb 13.61 and Samtah 14.87 [S4]; other public awards: Najran 10.97 [S4], Sudair 12.39 [S2] |
+| tariff_escalation | Tariff indexation | %/yr | 0.0 | ILLUS | Flat tariff assumed; public awards are quoted as a single levelised USc/kWh |
+| specific_yield_kwh_kwp | P50 net specific yield | kWh/kWp/yr | 2450.0 | ILLUS | Assumed ~2,000 kWh/kWp fixed-tilt baseline x ~13.5% tracker gain x ~8% bifacial gain [S13] = ~2,450. Not site-specific: replace with Global Solar Atlas / site P50 [S14] |
+| availability | Plant availability | % | 0.99 | ILLUS | Typical O&M guarantee level |
+| degradation | Annual degradation | %/yr | 0.004 | ILLUS | Typical module warranty slope |
+| seasonality | Quarterly generation profile | share | (0.22, 0.28, 0.27, 0.23) | ILLUS | Summer-weighted irradiance, net of heat losses |
+| om_usd_per_kwac | O&M cost | USD/kWac/yr | 4.5 | ILLUS | Low-cost GCC O&M; no public contract data |
+| insurance_pct_epc | Insurance | % EPC/yr | 0.003 | ILLUS | Operational all-risks + BI |
+| land_lease_usd_m | Land lease | USD m/yr | 0.4 | ILLUS | Government land lease; terms not public |
+| spv_admin_usd_m | SPV G&A | USD m/yr | 1.2 | ILLUS | Management, audit, agency fees |
+| opex_inflation | Opex inflation | %/yr | 0.02 | ILLUS | USD-linked costs (SAR pegged at 3.75) |
+| inverter_replacement_usd_m | Inverter replacement | USD m | 18.0 | ILLUS | ~3% of EPC mid-life |
+| inverter_replacement_years | Inverter replacement timing | op. years | (12, 13) | ILLUS | Pre-funded by a maintenance reserve account (MRA) accrued from COD |
+| receivable_days | Receivable days | days | 45.0 | ILLUS | Monthly invoicing, ~45 days to cash |
+| epc_usd_m | EPC contract price | USD m | 540.0 | BENCH | USD 360/kWac (~277/kWdc). Sudair cost ~USD 616/kWac (2021) [S1]; IRENA 2024 global avg USD 691/kW [S7]; 15 GW KSA portfolio ~USD 547/kW total [S11] |
+| development_usd_m | Development & owner's costs | USD m | 18.0 | ILLUS | 3% of EPC |
+| grid_interconnection_usd_m | Grid interconnection | USD m | 25.0 | ILLUS | Project substation and OHL |
+| contingency_pct_epc | Contingency | % EPC | 0.04 | ILLUS | Fixed-price EPC, low contingency |
+| foreign_ownership | Foreign shareholding | % | 0.5 | ILLUS | Mixed Saudi/foreign consortium |
+| cit_rate | Corporate income tax (foreign share) | % | 0.2 | PUBLIC | 20% [S8][S9] |
+| zakat_rate | Zakat (Saudi share) | % | 0.025 | PUBLIC | 2.5% of zakat base [S8]; simplified to taxable income in model |
+| loss_utilisation_cap | Loss carry-forward cap | % of profit | 0.25 | PUBLIC | KSA limits utilisation to 25% of year's taxable profit [S8] |
+| tax_depreciation_years | Tax depreciation life | years | 25 | ILLUS | Straight-line simplification of KSA declining-balance groups |
+| base_rate | Swapped base rate | % | 0.0375 | BENCH | 30-day avg SOFR ~3.92% (Nov-2026) [S10]; long-dated swap assumed 3.75% |
+| margin_steps | Senior margin schedule | % | ((5, 0.01), (10, 0.0115), (15, 0.013), (99, 0.0145)) | ILLUS | 100-145 bps step-ups; GCC IPP margins are not publicly disclosed |
+| hedge_ratio | Interest-rate hedge ratio | % | 0.9 | ILLUS | Lenders typically require 75-100% hedging; post-close rate shocks hit only the unhedged share |
+| upfront_fee | Upfront fee | % of debt | 0.0125 | ILLUS | Market convention |
+| commitment_fee | Commitment fee | % undrawn p.a. | 0.004 | ILLUS | ~35% of margin |
+| target_dscr | Sculpting DSCR (P50) | x | 1.2 | ILLUS | Contracted solar with sovereign-backed offtaker typically 1.15-1.25x |
+| max_gearing | Maximum gearing | % | 0.8 | BENCH | 15 GW KSA portfolio: USD 5.9bn debt / USD 8.2bn cost ~72% [S11] |
+| debt_tenor_years | Repayment tenor from COD | years | 23.0 | BENCH | Recent NREP deals 27.75-28 yrs incl. construction / mini-perm [S3][S12]; 2-yr PPA tail kept |
+| dsra_quarters | DSRA size | quarters of DS | 2 | ILLUS | 6 months forward debt service |
+| lockup_dscr | Distribution lock-up | x | 1.1 | ILLUS | Trailing 12-month DSCR |
+| default_dscr | Event of default | x | 1.05 | ILLUS | Trailing 12-month DSCR |
+| cost_of_equity | Sponsor discount rate | % | 0.08 | ILLUS | For NPV only |
