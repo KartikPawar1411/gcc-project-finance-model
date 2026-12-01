@@ -1,4 +1,5 @@
 """Project finance presentation (PowerPoint) with native, editable charts."""
+import datetime
 from pathlib import Path
 
 import numpy as np
@@ -93,6 +94,10 @@ def build_deck(an, path):
     r = an["result"]; m = r.metrics; a = r.a; A = r.annual; ops = A[A["revenue"] > 0]
     sc, tor, st, be = an["scenarios"], an["tornado"], an["structures"], an["breakevens"]
     prs = Presentation(); prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    cp = prs.core_properties   # replace the python-pptx template defaults (description, last-modified-by, 2013 dates)
+    cp.title, cp.last_modified_by = "Project Rimal Solar PV IPP - Project Finance Analysis", ""
+    cp.description = "Hypothetical project; illustrative assumptions benchmarked to public data"
+    cp.created = cp.modified = datetime.datetime.now(); cp.revision = 1
     yrs = [str(y) for y in ops.index]
 
     s = prs.slides.add_slide(prs.slide_layouts[6])
