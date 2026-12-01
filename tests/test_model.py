@@ -104,8 +104,10 @@ def test_cit_on_foreign_share_without_losses():
 def test_declining_balance_and_loss_cap(base):
     a, q, ann = BASE, base.q, base.annual
     assert q["tax_depreciation"].sum() == pytest.approx(q["book_depreciation"].sum(), rel=1e-12)
-    y1 = ann[ann["revenue"] > 0].index[0]           # COD on 1 January, so a full first year
-    assert ann.loc[y1, "tax_depreciation"] == pytest.approx(a.tax_depreciation_rate * q["book_depreciation"].sum())
+    cost = q["book_depreciation"].sum()
+    y1, y2 = ann[ann["revenue"] > 0].index[:2]     # half of the cost enters the pool in each of the first two years
+    assert ann.loc[y1, "tax_depreciation"] == pytest.approx(a.tax_depreciation_rate * cost / 2)
+    assert ann.loc[y2, "tax_depreciation"] == pytest.approx(a.tax_depreciation_rate * (cost - ann.loc[y1, "tax_depreciation"]))
     pos = ann[ann["taxable_income"] > 0]            # losses can shelter at most 25% of a year's profit
     floor = (1 - a.loss_utilisation_cap) * pos["taxable_income"] * a.foreign_ownership * a.cit_rate
     assert (pos["cit"] >= floor - 1e-9).all() and (ann["taxable_income"] < 0).any()

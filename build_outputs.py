@@ -38,8 +38,8 @@ def main():
         encoding="utf-8")
     src = pd.DataFrame(SOURCES, columns=["id", "title", "publisher", "url", "supports", "verification"]).set_index("id")
     (DOCS / "source_register.md").write_text(
-        "# Data Source Register\n\nGenerated from `pfmodel/assumptions.py`. Facts were gathered through web search "
-        "summaries in Dec-2026; the *verification* column states how far each was checked. Primary documents should "
+        "# Data Source Register\n\nGenerated from `pfmodel/assumptions.py`. Each page was opened on 1-Dec-2026; "
+        "the *verification* column records what it showed. Primary documents should "
         "be reviewed before any reliance.\n\n" + md_table(src) + "\n", encoding="utf-8")
     print(f"Outputs written to {OUT}")
     for k in ["total_uses", "debt", "gearing", "min_dscr", "llcr_at_cod", "project_irr_post_tax", "equity_irr"]:

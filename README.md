@@ -17,16 +17,16 @@ generated from one Python engine: an Excel model, a Streamlit dashboard, lender 
 | | |
 |---|---|
 | Capacity | 1,500 MWac / 1,950 MWp, single-axis tracker, bifacial |
-| PPA | 25-year BOO, flat USD 14.50/MWh (between public Round 6 awards of 13.61 and 14.87) |
+| PPA | 25-year BOO, flat USD 14.50/MWh (between public Round 6 awards of 13.60 and 14.90) |
 | Financial close / COD | Jan-2027 / Jan-2029 (8-quarter build) |
-| Total project cost | USD 668.1m (USD 445/kWac), including IDC, fees, DSRA and initial working capital |
-| Senior debt / equity | USD 534.5m / USD 133.6m: **80% gearing, and the gearing cap is the binding constraint** |
+| Total project cost | USD 668.0m (USD 445/kWac), including IDC, fees, DSRA and initial working capital |
+| Senior debt / equity | USD 534.4m / USD 133.6m: **80% gearing, and the gearing cap is the binding constraint** |
 | Debt terms | Sculpted at 1.20x P50 DSCR, 23 years from COD, 2-year PPA tail, swap 3.75% + 100-145 bp, ACT/360; commercial / ECA / Islamic tranches pari passu |
 | DSCR (min = avg) / LLCR / PLCR | **1.28x** / 1.28x / 1.32x |
-| Tax | CIT USD 45.0m (declining-balance depreciation, 25% loss-utilisation cap) and zakat USD 12.5m over the life, paid in Q2 of the following year |
-| Project IRR (unlevered) | 6.36% pre-tax / **5.85%** post-tax |
-| Equity IRR (levered, post-tax) | **7.34%**; 2.59x multiple; 14.0-year payback from FC; USD 133.6m of the USD 346.0m distributed is a return of capital, not a dividend |
-| Break-evens | Tariff for an 8% equity IRR is USD 14.70/MWh. Debt still covers 1.00x with a 15.1% generation shortfall or a 54% opex increase |
+| Tax | CIT USD 43.6m (declining-balance depreciation with the half-additions rule, 25% loss-utilisation cap) and zakat USD 12.5m over the life, paid in Q2 of the following year |
+| Project IRR (unlevered) | 6.36% pre-tax / **5.87%** post-tax |
+| Equity IRR (levered, post-tax) | **7.39%**; 2.60x multiple; 14.0-year payback from FC; USD 133.6m of the USD 347.4m distributed is a return of capital, not a dividend |
+| Break-evens | Tariff for an 8% equity IRR is USD 14.68/MWh. Debt still covers 1.00x with a 15.1% generation shortfall or a 54% opex increase |
 
 Run `python build_outputs.py` to regenerate the full numbers in `outputs/`.
 
@@ -153,9 +153,9 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 
 ## Data sources and assumptions
 
-- [docs/source_register.md](docs/source_register.md) lists 18 public sources: ACWA Power, PIF, Masdar, SPPC Round 6
-  award coverage, IRENA, PwC, KPMG, MISA, FRED, Zawya and pv magazine. Each source has a verification status. The facts were
-  gathered from web-search summaries, and the primary documents should be read before relying on them.
+- [docs/source_register.md](docs/source_register.md) lists 26 public sources. Each page was opened on 1-Dec-2026 and the
+  *verification* column records what it showed. Five pages could not be opened (404, firewall, refused connection or bot check); they are
+  kept as an audit trail, and their facts are re-cited to pages that did open.
 - [docs/assumption_register.md](docs/assumption_register.md) lists every input with its value, classification and
   basis.
 - **Not sourced:** project-specific yield (no site was chosen, so the P50 figure is illustrative), loan margins and
@@ -163,11 +163,11 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 
 ## Limitations
 
-- **The total cost of USD 445/kWac is below every public benchmark** (Sudair ~616, IRENA 2024 global 691, the KSA
-  15 GW portfolio ~547 and Round 6 ~533 blended, both including wind). It reflects post-2023 module prices, but it is
+- **The total cost of USD 445/kWac is below every public benchmark** (Sudair ~605, Haden/Muwayh/Al Khushaybi ~582,
+  IRENA 2024 global 691, the KSA 15 GW portfolio ~547 and Round 6 ~533 blended, both including wind). It reflects post-2023 module prices, but it is
   aggressive and needs EPC bids to confirm it.
-- **Tax is simplified.** The whole plant sits in one declining-balance pool at 25%. Only the 5% building rate was
-  confirmed from a public source, so the asset-group allocation needs tax advice; straight-line is an option. The
+- **Tax is simplified.** The whole plant sits in one declining-balance pool at 25%. The 25% rate and the half-additions rule are
+  confirmed [S16], but putting the whole plant in that group (no 5% buildings) needs tax advice; straight-line is an option. The
   zakat base leaves out the detailed adjustments in the zakat regulations, and advance CIT payments are not modelled.
 - **Tranches are pro-rata and pari passu.** They have no separate tenors, no ECA premium and no Islamic-structure
   mechanics (Ijara rent is treated as interest).
@@ -184,5 +184,5 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 
 - Lender sizing on the lower of P50 at 1.20x and P90 (1-year) at 1.00-1.05x, using an energy yield report.
 - Tranches with separate tenors and amortisation (ECA vs commercial), ECA premium and Islamic Ijara mechanics.
-- A UAE (EWEC) variant: 30-year PPA and 9% UAE corporate tax.
+- A UAE (EWEC) variant: EWEC PPA terms and 9% UAE corporate tax.
 - Monte Carlo on yield, availability and degradation.

@@ -105,12 +105,13 @@ The Severe downside case {'requires ' + usd(sev['sponsor_cure_total']) + ' of sp
 ## 3. Project viability
 
 * Contracted, single-buyer revenue: {r.a.ppa_term_years}-year PPA with a flat USD tariff of USD {a.tariff_usd_mwh:.2f}/MWh,
-  which sits between the public Round 6 awards for Ad Darb (13.61) and Samtah (14.87). The project carries no
+  which sits between the public Round 6 awards for Ad Darb (13.60) and Samtah (14.90). The project carries no
   merchant price risk during the loan life.
 * Year-1 P50 generation {m['year1_generation_gwh']:,.0f} GWh, revenue {usd(m['year1_revenue'])}, EBITDA
   {usd(m['year1_ebitda'])} ({pct(m['year1_ebitda'] / m['year1_revenue'])} margin) and CFADS {usd(m['year1_cfads'])}.
-* Total cost of USD {m['cost_per_kwac']:,.0f}/kWac is **below** the public benchmarks (Sudair ~USD 616/kWac in
-  2021; IRENA 2024 global average USD 691/kW; recent 15 GW KSA solar+wind portfolio ~USD 547/kW). That reflects lower
+* Total cost of USD {m['cost_per_kwac']:,.0f}/kWac is **below** the public benchmarks (Sudair ~USD 605/kWac in
+  2021; Haden/Muwayh/Al Khushaybi ~USD 582/kW in 2024; IRENA 2024 global average USD 691/kW; recent 15 GW KSA
+  solar+wind portfolio ~USD 547/kW). That reflects lower
   module prices since 2023 but is an aggressive assumption: it must be confirmed by EPC bids (see the capex stresses).
 * Unlevered post-tax project IRR is {pct(m['project_irr_post_tax'], 2)}: low, consistent with the very competitive
   tariffs in GCC solar tenders. Credit strength comes from contract quality and cost position, not margin.

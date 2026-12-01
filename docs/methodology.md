@@ -38,7 +38,7 @@ Assumptions -> Timeline -> Capex S-curve ------------------------------+
 | 5 | Generation | MWp x P50 yield x seasonality x availability x (1 - degradation)^(op year - 1) x (1 - curtailment) |
 | 6 | Opex | O&M, insurance, land, G&A; inflated by calendar year |
 | 7 | EBITDA | Revenue - opex |
-| 8 | Tax | CIT: taxable = EBITDA - maintenance - declining-balance tax depreciation - interest; annual; losses carried forward with a 25% utilisation cap; foreign share x 20%. Zakat: Saudi share x 2.5777% x max(net profit + opening net current assets, net profit, 0). Paid in Q2 of the following year |
+| 8 | Tax | CIT: taxable = EBITDA - maintenance - declining-balance tax depreciation (half of additions in year 1, half in year 2) - interest; annual; losses carried forward with a 25% utilisation cap; foreign share x 20%. Zakat: Saudi share x 2.5777% x max(net profit + opening net current assets, net profit, 0). Paid in Q2 of the following year |
 | 9 | Working capital | Receivable / payable days; first-quarter build funded at COD; unwinds at expiry |
 | 10 | CFADS | EBITDA - tax paid - dWC - sustaining capex - MRA contribution |
 | 11 | Debt drawdown | Pro-rata with equity at the solved gearing |
@@ -78,8 +78,9 @@ the unhedged share `(1 - hedge_ratio)`.
 refinancing DSCR and lower margin; net proceeds (new debt - balance - fee) go to equity.
 
 **Tax.** KSA taxes the foreign share at 20% CIT and the Saudi share through zakat. Tax depreciation uses the
-declining-balance method on one plant-and-machinery pool (rate 25%, an assumption that needs tax advice); the
-residual is written off at the end of life. Front-loaded deductions create early losses, and because losses can
+declining-balance method on one plant-and-machinery pool at the 25% group rate. Half of the cost enters the pool
+in the first operating year and half in the second (KSA half-additions rule); the residual is written off at the end
+of life. Putting the whole plant in the 25% group (no 5% buildings) needs tax advice. Front-loaded deductions create early losses, and because losses can
 shelter at most 25% of a year's profit, much of the shield is deferred or lost. The zakat base is simplified to
 net profit plus opening net current assets (for an SPV, equity + long-term debt - fixed assets), floored at net
 profit, which is the regulatory minimum. The rate is 2.5% x 365/354 for a Gregorian year. The year's liability is

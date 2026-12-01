@@ -13,8 +13,8 @@
 | Capacity | 1,500 MWac / 1,950 MWp |
 | Offtaker / contract | State procurer (SPPC-style), 25-year BOO PPA, flat USD 14.50/MWh |
 | Financial close / COD | 2027-01-01 / 2029-01-01 |
-| Total project cost | USD 668.1m (USD 445/kWac) |
-| Senior debt / equity | USD 534.5m / USD 133.6m (80.0% gearing) |
+| Total project cost | USD 668.0m (USD 445/kWac) |
+| Senior debt / equity | USD 534.4m / USD 133.6m (80.0% gearing) |
 | Tenor / final maturity | 23.0 years from COD / 2051-12-31 |
 | All-in rate (years 1-5) | 4.75% (swap 3.75% + margin) |
 | Sizing | Sculpted at 1.20x P50 DSCR, capped at 80% gearing; binding: Gearing |
@@ -27,9 +27,9 @@
 **Supportive of the senior facility as structured, subject to the conditions in section 10.** The debt is sized
 at 80.0% gearing, which is the binding constraint (Gearing); the P50 sculpted DSCR
 is therefore 1.28x in every period rather than the 1.20x sizing target. This gives
-16.0% headroom to the 1.10x distribution lock-up and absorbs a
+16.1% headroom to the 1.10x distribution lock-up and absorbs a
 15.1% fall in generation or a
-53.5% increase in operating costs before debt service is
+53.8% increase in operating costs before debt service is
 uncovered from operating cash flow. The combined Downside case (min DSCR 1.04x, LLCR
 1.13x) triggers the lock-up in 37 quarter(s)
 but is serviced without sponsor support.
@@ -39,14 +39,15 @@ The Severe downside case requires USD 40.9m of sponsor cures
 ## 3. Project viability
 
 * Contracted, single-buyer revenue: 25-year PPA with a flat USD tariff of USD 14.50/MWh,
-  which sits between the public Round 6 awards for Ad Darb (13.61) and Samtah (14.87). The project carries no
+  which sits between the public Round 6 awards for Ad Darb (13.60) and Samtah (14.90). The project carries no
   merchant price risk during the loan life.
 * Year-1 P50 generation 4,730 GWh, revenue USD 68.6m, EBITDA
   USD 58.2m (84.9% margin) and CFADS USD 55.0m.
-* Total cost of USD 445/kWac is **below** the public benchmarks (Sudair ~USD 616/kWac in
-  2021; IRENA 2024 global average USD 691/kW; recent 15 GW KSA solar+wind portfolio ~USD 547/kW). That reflects lower
+* Total cost of USD 445/kWac is **below** the public benchmarks (Sudair ~USD 605/kWac in
+  2021; Haden/Muwayh/Al Khushaybi ~USD 582/kW in 2024; IRENA 2024 global average USD 691/kW; recent 15 GW KSA
+  solar+wind portfolio ~USD 547/kW). That reflects lower
   module prices since 2023 but is an aggressive assumption: it must be confirmed by EPC bids (see the capex stresses).
-* Unlevered post-tax project IRR is 5.85%: low, consistent with the very competitive
+* Unlevered post-tax project IRR is 5.87%: low, consistent with the very competitive
   tariffs in GCC solar tenders. Credit strength comes from contract quality and cost position, not margin.
 
 ## 4. PPA counterparty risk
@@ -67,7 +68,7 @@ These are diligence items, not model outputs.
 * **Construction delay +2 quarters** (contractor delay, EPC delay LDs of USD 8.0m per quarter,
   capped at 15% of EPC, received at COD): min DSCR 1.21x, equity IRR
   7.7%. **Grid / COD delay +2 quarters** (no LDs, as the EPC contractor is not liable):
-  min DSCR 1.22x, equity IRR
+  min DSCR 1.21x, equity IRR
   6.0%. Because the PPA term runs from scheduled COD, every
   quarter of delay is revenue lost at the end of the term; LDs arrive at COD, so in present-value terms they can more than
   offset it. The real protection depends on the LD rate and cap in the EPC contract and on any deemed-COD relief in the PPA.
@@ -87,7 +88,7 @@ uncertainty in this model (equal to the tariff in elasticity). Lenders should re
 assessment and size on the lower of P50 at 1.20x and P90 (1-year) at ~1.00-1.05x.
 
 * P90-type generation (-7%): min DSCR 1.15x.
-* Degradation 0.8%/yr (vs 0.4%): min DSCR 1.12x - degradation
+* Degradation 0.8%/yr (vs 0.4%): min DSCR 1.13x - degradation
   compounds into the back end of the loan life.
 * Availability 97%: min DSCR 1.24x.
 
@@ -101,29 +102,29 @@ assessment and size on the lower of P50 at 1.20x and P90 (1-year) at ~1.00-1.05x
 * Break-evens (base debt held, min DSCR = 1.00x): generation factor
   0.849, opex factor
   1.54, tariff USD
-  12.31/MWh.
+  12.30/MWh.
 * Interest rate: 90% of the debt is swapped, so a +150 bp post-close move only lowers the min DSCR to
   1.25x. Before close the same move cuts DSCR-based debt capacity by
-  USD 67.5m.
+  USD 67.8m.
 
 ## 9. Key downside scenarios (base-case debt held)
 
 | scenario | year1_cfads | min_dscr | avg_dscr | llcr_at_cod | equity_irr | dsra_draw_quarters | lockup_quarters | default_quarters | sponsor_cure_total |
 |---|---|---|---|---|---|---|---|---|---|
-| Base | 55.0 | 1.28x | 13010132.01x | 1.28x | 7.3% | 0 | 0 | 0 | 0.0 |
-| Upside | 57.5 | 1.32x | 13705850.03x | 1.34x | 11.1% | 0 | 0 | 0 | 0.0 |
-| Downside | 26.7 | 1.04x | 11649117.37x | 1.13x | -0.7% | 0 | 37 | 0 | 0.0 |
+| Base | 55.0 | 1.28x | 13283567.65x | 1.28x | 7.4% | 0 | 0 | 0 | 0.0 |
+| Upside | 57.5 | 1.32x | 13993217.42x | 1.35x | 11.1% | 0 | 0 | 0 | 0.0 |
+| Downside | 26.7 | 1.04x | 11886947.32x | 1.13x | -0.7% | 0 | 37 | 0 | 0.0 |
 | Severe downside | 23.6 | 0.79x | 0.95x | 0.96x | -100.0% | 45 | 88 | 89 | 40.9 |
-| Construction cost overrun +15% | 55.0 | 1.28x | 13067708.60x | 1.28x | 3.0% | 0 | 0 | 0 | 0.0 |
-| Construction delay +2 quarters (EPC LDs paid) | 29.0 | 1.21x | 13725084.00x | 1.27x | 7.7% | 0 | 0 | 0 | 0.0 |
-| Lower generation -7% (P90-type) | 50.2 | 1.15x | 11830887.24x | 1.16x | 3.8% | 0 | 0 | 0 | 0.0 |
-| Higher opex +20% | 52.9 | 1.17x | 12208358.39x | 1.22x | 5.5% | 0 | 0 | 0 | 0.0 |
-| Lower PPA tariff -10% (bid stage) | 48.1 | 1.09x | 11325497.74x | 1.12x | 2.2% | 0 | 0 | 0 | 0.0 |
-| Higher interest rates +150 bp | 55.0 | 1.25x | 13004019.99x | 1.26x | 6.9% | 0 | 0 | 0 | 0.0 |
-| Higher degradation 0.8%/yr | 55.0 | 1.12x | 11458956.36x | 1.22x | 5.6% | 0 | 0 | 0 | 0.0 |
-| Lower availability 97% | 53.6 | 1.24x | 12669798.53x | 1.24x | 6.3% | 0 | 0 | 0 | 0.0 |
-| Delayed COD (grid) +2 quarters | 29.0 | 1.22x | 13738340.19x | 1.27x | 6.0% | 0 | 0 | 0 | 0.0 |
-| Grid curtailment 5%, no deemed energy | 51.5 | 1.18x | 12167814.97x | 1.20x | 4.9% | 0 | 0 | 0 | 0.0 |
+| Construction cost overrun +15% | 55.0 | 1.28x | 13343567.05x | 1.28x | 3.0% | 0 | 0 | 0 | 0.0 |
+| Construction delay +2 quarters (EPC LDs paid) | 29.0 | 1.21x | 14005333.06x | 1.27x | 7.7% | 0 | 0 | 0 | 0.0 |
+| Lower generation -7% (P90-type) | 50.2 | 1.15x | 12080267.14x | 1.17x | 3.9% | 0 | 0 | 0 | 0.0 |
+| Higher opex +20% | 52.9 | 1.17x | 12465440.57x | 1.22x | 5.5% | 0 | 0 | 0 | 0.0 |
+| Lower PPA tariff -10% (bid stage) | 48.1 | 1.09x | 11564577.06x | 1.12x | 2.3% | 0 | 0 | 0 | 0.0 |
+| Higher interest rates +150 bp | 55.0 | 1.25x | 13277302.45x | 1.26x | 6.9% | 0 | 0 | 0 | 0.0 |
+| Higher degradation 0.8%/yr | 55.0 | 1.13x | 11700757.41x | 1.22x | 5.7% | 0 | 0 | 0 | 0.0 |
+| Lower availability 97% | 53.6 | 1.24x | 12936293.03x | 1.25x | 6.4% | 0 | 0 | 0 | 0.0 |
+| Delayed COD (grid) +2 quarters | 29.0 | 1.21x | 14018860.24x | 1.27x | 6.0% | 0 | 0 | 0 | 0.0 |
+| Grid curtailment 5%, no deemed energy | 51.5 | 1.19x | 12424066.36x | 1.20x | 4.9% | 0 | 0 | 0 | 0.0 |
 
 The largest single downside to coverage is **Lower PPA tariff -10% (bid stage)**; the largest to equity value is
 **Lower PPA tariff -10% (bid stage)**. Severe downside combines all stresses at once and is a solvency test, not a forecast.
@@ -132,7 +133,7 @@ The largest single downside to coverage is **Lower PPA tariff -10% (bid stage)**
 
 | Covenant / condition | Proposed level | Rationale |
 |---|---|---|
-| Distribution lock-up | Trailing 12m DSCR < 1.10x | 16.0% headroom in base case |
+| Distribution lock-up | Trailing 12m DSCR < 1.10x | 16.1% headroom in base case |
 | Event of default | Trailing 12m DSCR < 1.05x | Tested in Downside / Severe cases |
 | DSRA | 6 months forward debt service, cash or LC | Funded at COD from construction budget |
 | MRA | Inverter replacement fully pre-funded by year 11 | Smooths CFADS |

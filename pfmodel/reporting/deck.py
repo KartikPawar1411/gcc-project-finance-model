@@ -118,17 +118,18 @@ def build_deck(an, path):
 
     s = _slide(prs, "Market context: public GCC solar PPA benchmarks", "Publicly reported tariffs (see source register)")
     bench = pd.DataFrame([
-        ("Sudair (KSA)", "1,500", "12.39", "25", "PIF / ACWA Power [S1][S2]"),
-        ("Najran (KSA, NREP R6)", "1,400", "10.97", "25", "SPPC award, Oct-2025 [S4][S5]"),
-        ("Ad Darb (KSA, NREP R6)", "600", "13.61", "25", "SPPC award [S4]"),
-        ("Samtah (KSA, NREP R6)", "600", "14.87", "25", "SPPC award [S4]"),
-        ("Al Dhafra (UAE, EWEC)", "2,000", "13.50", "30", "Masdar factsheet [S6]"),
+        ("Sudair (KSA)", "1,500", "12.39", "25", "PIF press release [S2]"),
+        ("Najran (KSA, NREP R6)", "1,400", "~11.0", "25", "SPPC award, Oct-2025 [S5][S24]"),
+        ("Ad Darb (KSA, NREP R6)", "600", "13.60", "25", "SPPC award [S5][S23]"),
+        ("Samtah (KSA, NREP R6)", "600", "14.90", "25", "SPPC award [S23]"),
+        ("Sufun (KSA, NREP R6)", "400", "15.10", "n/a", "SPPC award [S23]"),
+        ("Al Dhafra (UAE, EWEC)", "2,000", "13.50", "n/a", "EWEC award [S25]"),
         ("Project Rimal (this model)", f"{a.capacity_mwac:,.0f}", f"{a.tariff_usd_mwh:.2f}", f"{a.ppa_term_years}", "ILLUSTRATIVE"),
     ], columns=["Project", "MWac", "Tariff USD/MWh", "PPA yrs", "Source"]).set_index("Project")
     _table(s, bench, 0.5, 1.5, 12.3, 3.2, 12)
     _bullets(s, ["Tariffs are levelised awards quoted in USc/kWh; Project Rimal's tariff is set inside the Round 6 range",
-                 f"Cost benchmarks: Sudair ~USD 616/kWac (2021); IRENA 2024 global utility PV USD 691/kW; model USD {m['cost_per_kwac']:,.0f}/kWac - below benchmarks, must be validated by EPC bids",
-                 "Financing benchmarks: KSA 15 GW portfolio ~72% debt; recent NREP tenors 27.75-28 years incl. construction"],
+                 f"Cost benchmarks: Sudair ~USD 605/kWac (2021); Haden/Muwayh/Al Khushaybi ~USD 582/kW (2024); IRENA 2024 global USD 691/kW; model USD {m['cost_per_kwac']:,.0f}/kWac - below benchmarks, must be validated by EPC bids",
+                 "Financing benchmarks: debt ~72% (15 GW portfolio) to ~78% (Haden et al.); tenors 27.3-28 years incl. construction"],
              0.5, 5.0, 12.3, 1.9, 13)
 
     s = _slide(prs, "Sources and uses of funds", "USD millions, at financial close through COD")

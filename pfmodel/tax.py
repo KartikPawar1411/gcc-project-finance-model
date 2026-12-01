@@ -23,12 +23,13 @@ def tax_depreciation(a, tl, cost):
         life_q = a.tax_depreciation_years * 4
         k = np.arange(tl.n) - tl.cod_idx
         return np.where((k >= 0) & (k < life_q), cost / life_q, 0.0)
-    dep, pool = np.zeros(tl.n), cost
+    dep, pool = np.zeros(tl.n), 0.0
     years = np.unique(tl.year[tl.ops])
     for i, y in enumerate(years):
         m = (tl.year == y) & tl.ops
-        # a partial first year is pro-rated; the residual pool is written off on retirement at expiry
-        d = pool if i == len(years) - 1 else pool * a.tax_depreciation_rate * m.sum() / 4
+        pool += cost / 2 if i < 2 else 0.0       # KSA: half of additions enter the pool in year 1, half in year 2
+        # the residual pool is written off on retirement at expiry
+        d = pool if i == len(years) - 1 else pool * a.tax_depreciation_rate
         dep[m] = d / m.sum()
         pool -= d
     return dep

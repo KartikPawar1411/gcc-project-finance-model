@@ -30,7 +30,7 @@ contributions and positive for distributions.
 | `mra_contribution` | USD m | Maintenance reserve account accrual (charged to CFADS) | opex |
 | `mra_balance` | USD m | Cumulative MRA contributions - spend | model |
 | `maintenance_capex` | USD m | sustaining_capex + mra_contribution (CFADS charge) | model |
-| `tax_depreciation` | USD m | Declining balance (one pool, annual) on capitalised cost net of LDs; residual written off at end of life. Straight-line option | tax |
+| `tax_depreciation` | USD m | Declining balance (one pool, annual) on capitalised cost net of LDs, half added in each of the first two years; residual written off at end of life. Straight-line option | tax |
 | `interest_ops` | USD m | Senior interest in operations (tax-deductible) | debt |
 | `taxable_income` | USD m | ebitda - maintenance_expense - tax_depreciation - interest_ops (before loss relief) | tax |
 | `profit_before_tax` | USD m | ebitda - maintenance_expense - book_depreciation - interest_ops (zakat basis) | tax |
