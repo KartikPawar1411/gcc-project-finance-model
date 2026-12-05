@@ -264,3 +264,15 @@ def test_syndication_ties_to_debt_and_upfront_fee(base):
     assert d["total_fee"].sum() == pytest.approx(base.uses["Upfront fee"])
     assert (d.loc[d["role"] == "Participant", "final_hold"] <= 25.0 + 1e-9).all()
     assert d.loc[d["role"] == "MLA", "fee_pct_of_hold"].min() > base.a.participant_fee
+
+
+def test_eca_premium_financed_and_capitalised(base):
+    eca = sum(s for n, s, _ in base.a.tranches if n.startswith("ECA"))
+    assert base.uses["ECA premium"] == pytest.approx(base.a.eca_premium * eca * base.metrics["debt"])
+    r0 = run_model(base.a.with_(eca_premium=0.0))
+    assert r0.uses["ECA premium"] == 0
+    assert base.metrics["total_uses"] - r0.metrics["total_uses"] > base.uses["ECA premium"]   # plus IDC on the extra debt
+
+
+def test_payback_ignores_leading_zero_quarters():
+    assert payback_years([0, 0, -100, 50, 60]) == payback_years([-100, 50, 60]) + 0.5

@@ -10,6 +10,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_TICK_LABEL_POSITION
 from pptx.util import Inches, Pt
 
+from ..syndication import lender_groups, syndicate
 from .memos import pct, usd, x
 
 NAVY, TEAL, GREY, RED = RGBColor(0x1F, 0x38, 0x64), RGBColor(0x2E, 0x75, 0xB6), RGBColor(0x59, 0x59, 0x59), RGBColor(0xC0, 0x39, 0x2B)
@@ -218,6 +219,21 @@ def build_deck(an, path):
     _bullets(s, ["Recommend Option A at close, with refinancing (D) as upside once operating history exists",
                  "Option C needs 85% gearing - above the ~72% public KSA portfolio benchmark; only with committed terms",
                  "All-equity returns only the unlevered IRR: leverage is what makes this tariff investable"], 0.4, 5.3, 12.5, 1.6, 13)
+
+    syn = syndicate(a, m["debt"]); g = lender_groups(syn).reset_index()
+    grp = syn.groupby("group")["share_of_debt"].sum()
+    s = _slide(prs, "Senior debt syndication (illustrative)",
+               f"USD {m['debt']:,.0f}m underwritten by {(syn['role'] == 'MLA').sum()} MLAs; {len(syn)} lenders after sell-down | generic lender labels")
+    gt = pd.DataFrame({"Role": g["role"], "Lenders": g["lenders"].map(lambda v: f"{v:.0f}"),
+                       "Final hold (USD m)": g["final_hold"].map(lambda v: f"{v:,.1f}"), "Share of debt": g["share_of_debt"].map(pct),
+                       "Fees (USD m)": g["total_fee"].map(lambda v: f"{v:,.2f}"), "Fee % of hold": g["fee_pct_of_hold"].map(lambda v: pct(v, 2))}).set_index(g["group"].rename("Lender group"))
+    _table(s, gt, 0.4, 1.4, 12.5, 2.6, 11)
+    _bullets(s, [f"Upfront fee {pct(a.upfront_fee, 2)} (USD {syn['total_fee'].sum():,.2f}m): {pct(a.mla_participation_fee, 2)} on MLA holds, "
+                 f"{pct(a.participant_fee, 2)} on participant tickets, remainder is the MLA underwriting fee",
+                 f"ECA premium {pct(a.eca_premium, 1)} of the covered tranche (USD {r.uses['ECA premium']:,.2f}m), paid to the ECA and financed",
+                 f"Largest single lender {pct(syn['share_of_debt'].max())}; the {grp.idxmax()} group holds {pct(grp.max())} "
+                 f"and {'can' if grp.max() > 1 / 3 else 'cannot'} block a two-thirds vote alone",
+                 "All tranches pari passu under one common terms agreement and security package"], 0.4, 4.3, 12.5, 2.5, 13)
 
     s = _slide(prs, "Recommendations")
     _bullets(s, [

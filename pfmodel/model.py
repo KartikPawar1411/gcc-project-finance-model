@@ -144,7 +144,7 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
         dividends[t] = min(wf["distribution"][t], max(re + net_income[t], 0.0))
         re += net_income[t] - dividends[t]
     capital_return = wf["distribution"] - dividends
-    ppe = np.cumsum(spend + f["idc"] + f["commitment_fee"] + f["upfront_fee"] - f["delay_lds"] - tx["book_depreciation"])
+    ppe = np.cumsum(spend + f["idc"] + f["commitment_fee"] + f["upfront_fee"] + f["eca_premium"] - f["delay_lds"] - tx["book_depreciation"])
     cash = wf["dsra_close"] + wf["lockup_close"] + mra_bal + f["wc_funding"]   # WC pre-funding held one quarter
     total_assets = ppe + wc_bal + cash
     share_capital = np.cumsum(f["equity_contribution"] + wf["sponsor_cure"] - capital_return)
@@ -166,7 +166,7 @@ def run_model(a: Assumptions = BASE, fixed_debt: FixedDebt | None = None, max_it
         "tax_paid": tx["tax_paid"], "tax_payable": tx["tax_payable"],
         "cfads": cf,
         "capex_spend": spend, "idc": f["idc"], "commitment_fee": f["commitment_fee"],
-        "upfront_fee": f["upfront_fee"], "dsra_initial_funding": f["dsra_funding"], "delay_lds": f["delay_lds"],
+        "upfront_fee": f["upfront_fee"], "eca_premium": f["eca_premium"], "dsra_initial_funding": f["dsra_funding"], "delay_lds": f["delay_lds"],
         "debt_draw": f["debt_draw"], "equity_contribution": f["equity_contribution"],
         "rate_all_in_annual": rate_q / tl.yf,
         "debt_opening": sch["opening"], "refi_draw": sch["refi_draw"], "debt_drawdown": sch["draw"],

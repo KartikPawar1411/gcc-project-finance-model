@@ -203,10 +203,6 @@ with tabs[4]:
         f"{n} {s:.0%} ({adj * 1e4:+.0f} bp)" for n, s, adj in a.tranches))
     st.dataframe(A.loc[A["debt_closing"] > 1e-6, trc + [c for c in A.columns if c.startswith("debt_closing_")]]
                  .style.format("{:,.2f}"), width="stretch")
-    st.markdown("**Syndication** (illustrative lender groups and fees, not transaction terms)")
-    syn = syndicate(a, m["debt"])
-    st.dataframe(lender_groups(syn).style.format({"final_hold": "{:,.1f}", "total_fee": "{:,.2f}", "share_of_debt": "{:.1%}",
-                                                  "fee_pct_of_hold": "{:.2%}"}), width="stretch")
 
 with tabs[5]:
     h = heavy(a)
@@ -250,6 +246,12 @@ with tabs[8]:
                                                "llcr_at_cod": "{:.2f}", "tenor": "{:.1f}", "equity_irr": "{:.2%}",
                                                "equity_multiple": "{:.2f}", "equity_npv": "{:,.1f}", "payback": "{:.2f}",
                                                "refi_proceeds": "{:,.1f}"}, na_rep="-"), width="stretch")
+    st.markdown("**Syndication** (illustrative lender groups and fees, not transaction terms)")
+    syn = syndicate(a, m["debt"])
+    st.dataframe(lender_groups(syn).style.format({"final_hold": "{:,.1f}", "total_fee": "{:,.2f}", "share_of_debt": "{:.1%}",
+                                                  "fee_pct_of_hold": "{:.2%}"}), width="stretch")
+    st.caption(f"Upfront fee USD {syn['total_fee'].sum():,.2f}m to lenders; ECA premium USD {r.uses['ECA premium']:,.2f}m "
+               "to the ECA, financed in the construction budget.")
 
 with tabs[9]:
     st.dataframe(pd.DataFrame(checks), width="stretch")

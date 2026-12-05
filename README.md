@@ -19,14 +19,14 @@ generated from one Python engine: an Excel model, a Streamlit dashboard, lender 
 | Capacity | 1,500 MWac / 1,950 MWp, single-axis tracker, bifacial |
 | PPA | 25-year BOO, flat USD 14.50/MWh (between public Round 6 awards of 13.60 and 14.90) |
 | Financial close / COD | Jan-2027 / Jan-2029 (8-quarter build) |
-| Total project cost | USD 668.0m (USD 445/kWac), including IDC, fees, DSRA and initial working capital |
-| Senior debt / equity | USD 534.4m / USD 133.6m: **80% gearing, and the gearing cap is the binding constraint** |
+| Total project cost | USD 675.3m (USD 450/kWac), including IDC, fees, the ECA premium, DSRA and initial working capital |
+| Senior debt / equity | USD 540.2m / USD 135.1m: **80% gearing, and the gearing cap is the binding constraint** |
 | Debt terms | Sculpted at 1.20x P50 DSCR, 23 years from COD, 2-year PPA tail, swap 3.75% + 100-145 bp, ACT/360; commercial / ECA / Islamic tranches pari passu |
-| DSCR (min = avg) / LLCR / PLCR | **1.28x** / 1.28x / 1.32x |
-| Tax | CIT USD 43.6m (declining-balance depreciation with the half-additions rule, 25% loss-utilisation cap) and zakat USD 12.5m over the life, paid in Q2 of the following year |
+| DSCR (min = avg) / LLCR / PLCR | **1.26x** / 1.26x / 1.31x |
+| Tax | CIT USD 43.3m (declining-balance depreciation with the half-additions rule, 25% loss-utilisation cap) and zakat USD 12.4m over the life, paid in Q2 of the following year |
 | Project IRR (unlevered) | 6.36% pre-tax / **5.87%** post-tax |
-| Equity IRR (levered, post-tax) | **7.39%**; 2.60x multiple; 14.0-year payback from FC; USD 133.6m of the USD 347.4m distributed is a return of capital, not a dividend |
-| Break-evens | Tariff for an 8% equity IRR is USD 14.68/MWh. Debt still covers 1.00x with a 15.1% generation shortfall or a 54% opex increase |
+| Equity IRR (levered, post-tax) | **6.97%**; 2.51x multiple; 14.75-year payback from FC; USD 135.1m of the USD 338.5m distributed is a return of capital, not a dividend |
+| Break-evens | Tariff for an 8% equity IRR is USD 14.81/MWh. Debt still covers 1.00x with a 14.6% generation shortfall or a 52% opex increase |
 
 Run `python build_outputs.py` to regenerate the full numbers in `outputs/`.
 
@@ -37,7 +37,7 @@ Requires Python 3.11 or newer. It was developed on Python 3.15 for Windows.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m pytest                       # 56 tests
+.venv\Scripts\python -m pytest                       # 58 tests
 .venv\Scripts\python build_outputs.py                # Excel, memos, deck, CSVs -> outputs/
 .venv\Scripts\python -m streamlit run app/dashboard.py
 ```
@@ -130,10 +130,10 @@ The full module diagram is in [docs/architecture.md](docs/architecture.md).
   Tax is paid in Q2 of the following year.
 - **Financial statements.** Income statement and balance sheet every quarter, balanced to zero. Distributions are
   dividends only up to retained earnings; the rest is a return of capital.
-- **Syndication (illustrative).** The USD 534m is underwritten by 9 MLAs across the three tranches and sold down to
+- **Syndication (illustrative).** The USD 540m is underwritten by 9 MLAs across the three tranches and sold down to
   7 participants (16 lenders). The 1.25% upfront fee pays tiered participation fees on final holds, and the residual is
-  the MLAs' underwriting fee; totals tie to the upfront fee in sources and uses. Shown in the lender memo, the
-  `Syndication` Excel sheet and the Financial statements tab. Lender names are generic and the terms are not from any
+  the MLAs' underwriting fee; totals tie to the upfront fee in sources and uses. A 4% ECA premium on the covered tranche is paid to the ECA
+  and financed. Shown in the lender memo, the deck, the `Syndication` Excel sheet and the Financing tab. Lender names are generic and the terms are not from any
   transaction.
 - **Options** (off or neutral in base): merchant tail after the PPA, grid curtailment with deemed-energy compensation,
   EPC delay LDs, equity-first or debt-first funding, 30/360 day count, straight-line tax depreciation.
@@ -149,7 +149,7 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
   PPA term; no negative balances or negative principal; dividends only out of retained earnings; PP&E fully
   depreciated; tranche interest = total interest; DSCR re-computation; NPV at IRR = 0; gearing within the cap;
   construction draws only before COD; convergence.
-- **56 pytest tests.** These include closed-form IRR answers, syndication holds and fees tying to the debt and upfront fee, PV of debt service = debt, a hand calculation of year-1
+- **58 pytest tests.** These include closed-form IRR answers, syndication holds and fees tying to the debt and upfront fee, the financed ECA premium, payback with back-ended equity, PV of debt service = debt, a hand calculation of year-1
   generation, CIT on the foreign share, the declining-balance and loss-cap rules, the zakat base floor and rate, tax
   paid in Q2, dividend classification, merchant tail, funding order, ACT/360, delay LDs, deemed energy, LLCR = DSCR
   for uncapped sculpting, and all 26 checks across every scenario, stress and financing structure in both the
@@ -169,13 +169,13 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 
 ## Limitations
 
-- **The total cost of USD 445/kWac is below every public benchmark** (Sudair ~605, Haden/Muwayh/Al Khushaybi ~582,
+- **The total cost of USD 450/kWac is below every public benchmark** (Sudair ~605, Haden/Muwayh/Al Khushaybi ~582,
   IRENA 2024 global 691, the KSA 15 GW portfolio ~547 and Round 6 ~533 blended, both including wind). It reflects post-2023 module prices, but it is
   aggressive and needs EPC bids to confirm it.
 - **Tax is simplified.** The whole plant sits in one declining-balance pool at 25%. The 25% rate and the half-additions rule are
   confirmed [S16], but putting the whole plant in that group (no 5% buildings) needs tax advice; straight-line is an option. The
   zakat base leaves out the detailed adjustments in the zakat regulations, and advance CIT payments are not modelled.
-- **Tranches are pro-rata and pari passu.** They have no separate tenors, no ECA premium (also left out of the syndication fees) and no Islamic-structure
+- **Tranches are pro-rata and pari passu.** They have no separate tenors, a flat illustrative ECA premium (not risk-based) and no Islamic-structure
   mechanics (Ijara rent is treated as interest).
 - **Back-ended equity has no LC cost**, and returns of capital are not split between share capital and shareholder loans.
 - **The merchant tail is a placeholder.** KSA has no merchant market, so it stands for an uncontracted extension at an
@@ -189,6 +189,6 @@ Formulas and simplifications are documented in [docs/methodology.md](docs/method
 ## Possible extensions
 
 - Lender sizing on the lower of P50 at 1.20x and P90 (1-year) at 1.00-1.05x, using an energy yield report.
-- Tranches with separate tenors and amortisation (ECA vs commercial), ECA premium and Islamic Ijara mechanics.
+- Tranches with separate tenors and amortisation (ECA vs commercial), a risk-based ECA premium and Islamic Ijara mechanics.
 - A UAE (EWEC) variant: EWEC PPA terms and 9% UAE corporate tax.
 - Monte Carlo on yield, availability and degradation.

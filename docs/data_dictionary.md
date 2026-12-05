@@ -45,6 +45,7 @@ contributions and positive for distributions.
 | `idc` | USD m | Interest during construction (capitalised, funded by draws) | construction |
 | `commitment_fee` | USD m | Fee on undrawn commitment | construction |
 | `upfront_fee` | USD m | Arrangement fee at financial close | construction |
+| `eca_premium` | USD m | ECA premium on the covered tranche, paid at financial close and financed | construction |
 | `dsra_initial_funding` | USD m | DSRA funded in the last construction quarter | construction |
 | `delay_lds` | USD m | EPC delay liquidated damages received in the last construction quarter (a construction source) | construction |
 | `debt_draw` | USD m | Senior debt draw (pro rata, equity first or debt first, per `equity_funding`) | construction |

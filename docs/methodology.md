@@ -32,7 +32,7 @@ Assumptions -> Timeline -> Capex S-curve ------------------------------+
 | # | Schedule | Method |
 |---|---|---|
 | 1 | Construction | Capex S-curve over 8 quarters; a construction delay stretches the cumulative curve; grid/COD delay adds idle quarters with IDC |
-| 2 | Sources & uses | Uses = hard costs + IDC + upfront + commitment fees + initial DSRA + initial WC; sources = debt + equity + EPC delay LDs (contractor delay only, capped). Funding order: pro-rata, equity first or debt first |
+| 2 | Sources & uses | Uses = hard costs + IDC + upfront + commitment fees + ECA premium + initial DSRA + initial WC; sources = debt + equity + EPC delay LDs (contractor delay only, capped). Funding order: pro-rata, equity first or debt first |
 | 3 | Capex | EPC + contingency + development + grid + land, x (1 + overrun) |
 | 4 | Revenue | (Delivered + curtailed x deemed-energy share) x tariff; tariff flat unless escalation set; merchant price after PPA expiry |
 | 5 | Generation | MWp x P50 yield x seasonality x availability x (1 - degradation)^(op year - 1) x (1 - curtailment) |
@@ -131,6 +131,6 @@ stresses; a bisection solver finds break-evens (e.g. the tariff at which equity 
 ## 9. Simplifications (see README "Limitations")
 
 Zakat base simplified (no detailed adjustments under the zakat regulations); one tax depreciation pool; no advance CIT
-payments; tranches pro-rata (no separate tenors or ECA premium); no LC cost for back-ended equity; capital returns are
+payments; tranches pro-rata (no separate tenors; flat illustrative ECA premium); no LC cost for back-ended equity; capital returns are
 not split between share capital and shareholder loans; insurance recoveries and deemed-COD payments not modelled; the
 Excel workbook recalculates operations from its own inputs but takes tax, financing and the waterfall from the engine.

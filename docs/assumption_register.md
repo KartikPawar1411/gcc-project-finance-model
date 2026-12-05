@@ -50,6 +50,7 @@ Generated from `pfmodel/assumptions.py`. PUBLIC = publicly reported fact; BENCH 
 | mla_participation_fee | MLA participation fee | % of hold | 0.01 | ILLUS | Paid out of the upfront fee; tiered fees are market convention but GCC IPP fee levels are not public |
 | participant_fee | Participant fee | % of ticket | 0.0075 | ILLUS | Paid out of the upfront fee; the residual is the MLAs' underwriting fee |
 | hedge_ratio | Interest-rate hedge ratio | % | 0.9 | ILLUS | Lenders typically require 75-100% hedging; post-close rate shocks hit only the unhedged share |
+| eca_premium | ECA premium | % of covered tranche | 0.04 | ILLUS | Paid upfront to the ECA and financed. Actual premia are risk-based (OECD country-risk category, tenor, cover); no public figure used |
 | upfront_fee | Upfront fee | % of debt | 0.0125 | ILLUS | Market convention |
 | commitment_fee | Commitment fee | % undrawn p.a. | 0.004 | ILLUS | ~35% of margin |
 | target_dscr | Sculpting DSCR (P50) | x | 1.2 | ILLUS | Contracted solar with sovereign-backed offtaker typically 1.15-1.25x |

@@ -83,6 +83,7 @@ class Assumptions:
     margin_construction: float = 0.0100
     margin_steps: tuple = ((5, 0.0100), (10, 0.0115), (15, 0.0130), (99, 0.0145))  # (to op-year, margin)
     upfront_fee: float = 0.0125
+    eca_premium: float = 0.04          # upfront ECA premium, % of the ECA-covered tranche
     commitment_fee: float = 0.0040
     target_dscr: float = 1.20
     max_gearing: float = 0.80
@@ -175,6 +176,7 @@ ASSUMPTION_REGISTER = [
     ("mla_participation_fee", "MLA participation fee", "% of hold", "ILLUS", "Paid out of the upfront fee; tiered fees are market convention but GCC IPP fee levels are not public"),
     ("participant_fee", "Participant fee", "% of ticket", "ILLUS", "Paid out of the upfront fee; the residual is the MLAs' underwriting fee"),
     ("hedge_ratio", "Interest-rate hedge ratio", "%", "ILLUS", "Lenders typically require 75-100% hedging; post-close rate shocks hit only the unhedged share"),
+    ("eca_premium", "ECA premium", "% of covered tranche", "ILLUS", "Paid upfront to the ECA and financed. Actual premia are risk-based (OECD country-risk category, tenor, cover); no public figure used"),
     ("upfront_fee", "Upfront fee", "% of debt", "ILLUS", "Market convention"),
     ("commitment_fee", "Commitment fee", "% undrawn p.a.", "ILLUS", "~35% of margin"),
     ("target_dscr", "Sculpting DSCR (P50)", "x", "ILLUS", "Contracted solar with sovereign-backed offtaker typically 1.15-1.25x"),

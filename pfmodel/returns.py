@@ -33,7 +33,10 @@ def irr_annual(cfs):
 def payback_years(cfs):
     """Years from first cash flow until cumulative cash flow turns non-negative (quarter granularity)."""
     cum = np.cumsum(cfs)
-    hit = np.flatnonzero((cum >= 0) & (np.arange(len(cfs)) > 0))
+    neg = np.flatnonzero(cum < 0)      # leading zero quarters (e.g. back-ended equity) are not a payback
+    if not len(neg):
+        return 0.0
+    hit = np.flatnonzero((cum >= 0) & (np.arange(len(cfs)) > neg[0]))
     return (hit[0] + 1) / 4 if len(hit) else np.nan
 
 

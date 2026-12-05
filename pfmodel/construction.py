@@ -17,10 +17,15 @@ def delay_lds(a):
     return min(a.delay_ld_usd_m_per_q * max(a.construction_delay_q, 0), a.ld_cap_pct_epc * a.epc_usd_m)
 
 
+def eca_share(a):
+    """Share of senior debt under ECA cover (tranches named "ECA...")."""
+    return sum(s for n, s, _ in a.tranches if n.startswith("ECA"))
+
+
 def fund_construction(a, tl, spend, debt, dsra_initial, rate_q, wc_initial=0.0):
     """Debt/equity funding of all construction-period uses.
 
-    Uses = hard costs + IDC + commitment fees + upfront fee + initial DSRA + initial working capital,
+    Uses = hard costs + IDC + commitment fees + upfront fee + ECA premium + initial DSRA + initial working capital,
     less EPC delay LDs received in the last construction quarter. Funding order follows
     `a.equity_funding`: pro-rata at the solved gearing, equity first ("upfront") or debt first
     ("backended"). IDC depends on draws and draws depend on total uses, so total funded uses are
@@ -34,13 +39,14 @@ def fund_construction(a, tl, spend, debt, dsra_initial, rate_q, wc_initial=0.0):
         g = debt / uses_total if uses_total > 0 else 0.0
         equity_target = uses_total - debt
         bal = eq_cum = 0.0
-        idc, cfee, upfront, dsra_f, wc_f, ld, draws, eq = (np.zeros(tl.n) for _ in range(8))
+        idc, cfee, upfront, eca, dsra_f, wc_f, ld, draws, eq = (np.zeros(tl.n) for _ in range(9))
         upfront[0] = a.upfront_fee * debt
+        eca[0] = a.eca_premium * eca_share(a) * debt        # paid to the ECA at close, financed in the budget
         dsra_f[c - 1], wc_f[c - 1], ld[c - 1] = dsra_initial, wc_initial, lds
         for q in range(c):
             idc[q] = bal * rate_q[q]
             cfee[q] = max(debt - bal, 0.0) * a.commitment_fee * tl.yf[q]
-            uses_q = spend[q] + idc[q] + cfee[q] + upfront[q] + dsra_f[q] + wc_f[q] - ld[q]
+            uses_q = spend[q] + idc[q] + cfee[q] + upfront[q] + eca[q] + dsra_f[q] + wc_f[q] - ld[q]
             if a.equity_funding == "upfront":
                 eq[q] = min(uses_q, max(equity_target - eq_cum, 0.0))
                 draws[q] = uses_q - eq[q]
@@ -52,13 +58,13 @@ def fund_construction(a, tl, spend, debt, dsra_initial, rate_q, wc_initial=0.0):
                 eq[q] = uses_q - draws[q]
             bal += draws[q]
             eq_cum += eq[q]
-        new_total = spend.sum() + idc.sum() + cfee.sum() + upfront.sum() + cod_cash - lds
+        new_total = spend.sum() + idc.sum() + cfee.sum() + upfront.sum() + eca.sum() + cod_cash - lds
         if abs(new_total - uses_total) < 1e-9:
             break
         uses_total = new_total
     else:
         raise RuntimeError("Construction funding did not converge")
-    return dict(spend=spend, idc=idc, commitment_fee=cfee, upfront_fee=upfront, dsra_funding=dsra_f, wc_funding=wc_f,
+    return dict(spend=spend, idc=idc, commitment_fee=cfee, upfront_fee=upfront, eca_premium=eca, dsra_funding=dsra_f, wc_funding=wc_f,
                 delay_lds=ld, debt_draw=draws, equity_contribution=eq, uses_total=new_total, iterations=it + 1)
 
 
@@ -71,6 +77,7 @@ def sources_and_uses(a, f, debt):
         "Land & site preparation": a.land_site_prep_usd_m * (1 + a.capex_overrun),
         "Interest during construction": f["idc"].sum(),
         "Upfront fee": f["upfront_fee"].sum(),
+        "ECA premium": f["eca_premium"].sum(),
         "Commitment fees": f["commitment_fee"].sum(),
         "Initial DSRA funding": f["dsra_funding"].sum(),
         "Initial working capital": f["wc_funding"].sum(),

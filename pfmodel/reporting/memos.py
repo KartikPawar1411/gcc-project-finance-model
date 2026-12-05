@@ -91,8 +91,10 @@ generic: bank numbers, holds, tickets and fees are illustrative, not the terms o
   largest single lender holds {pct(d['share_of_debt'].max())} of the debt, {'below' if d['share_of_debt'].max() < 1 / 3 else 'above'} the one-third needed to block a
   two-thirds majority vote. By group, the {big} group holds {pct(grp.max())}, so it {'can' if grp.max() > 1 / 3 else 'cannot'}
   block such a vote alone.
+- **ECA premium.** The ECA is paid {pct(a.eca_premium, 1)} of the covered tranche upfront ({usd(r.uses['ECA premium'], 2)}). It is
+  financed in the construction budget, separate from the lenders' fees above.
 - **Intercreditor.** All tranches rank pari passu under a common terms agreement with one security package; the
-  Islamic tranche needs an Ijara agent and the ECA tranche an ECA premium, which the model does not price."""
+  Islamic tranche also needs an Ijara agent."""
 
 
 def lender_memo(an):
