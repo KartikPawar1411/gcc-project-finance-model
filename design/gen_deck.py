@@ -1,4 +1,5 @@
-"""Generate the web slide deck files for Project Rimal from the live model. Usage: python design/gen_deck.py design/slides"""
+"""Generate the web slide deck and the credit summary / dashboard canvas for Project Rimal from the live model.
+Usage: python design/gen_deck.py design/slides   (the canvas goes to design/canvas)"""
 import json, sys
 from pathlib import Path
 from html import escape as e
@@ -6,6 +7,9 @@ from html import escape as e
 import numpy as np
 from pfmodel.reporting.analysis import build_analysis
 from pfmodel.syndication import syndicate, lender_groups
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import corp_kit as K  # noqa: E402
 
 ROOT = Path(sys.argv[1]); P = ROOT / "project"; (P / "slides").mkdir(parents=True, exist_ok=True)
 an = build_analysis(); r = an["result"]; m = r.metrics; a = r.a; A = r.annual; ops = A[A["revenue"] > 0]
@@ -17,33 +21,25 @@ def xx(v): return "n/a" if v is None or not np.isfinite(v) else f"{v:.2f}x"
 def num(v, d=1): return f"{v:,.{d}f}".replace("-", "−")
 def pp(v): return f"{v * 100:+.2f} pp".replace("-", "−")
 
-FOOT = '<div class="foot"><p>Hypothetical project · illustrative assumptions benchmarked to public data, not transaction terms</p><p class="pg"></p></div>'
-slides = {}
+FOOT = "Project model outputs on illustrative assumptions benchmarked to public data (source register) · hypothetical project, not transaction terms"
+slides = []
 
-def slide(sid, cls, body, notes=None, foot=True):
-    slides[sid] = f'<section id="{sid}" class="{cls}">\n{body}\n{FOOT if foot else ""}' + (f"\n<aside>{e(notes)}</aside>" if notes else "") + "\n</section>\n"
+def slide(sid, cls, body, notes=None, foot=True):  # cls/foot kept for call-site compatibility: the kit frames every page
+    slides.append({"type": "raw", "id": sid, "body": body, "notes": notes})
 
 def head(eyebrow, title):
-    return f'<p class="eyebrow">{e(eyebrow)}</p>\n<h2>{e(title)}</h2>'
+    return f'<h2>{e(title)}</h2>\n<p class="subhead">{e(eyebrow)}</p>'
 
-def table(cols, rows, widths=None, cls="", hl=None):
-    th = "".join("<th" + (f' style="width:{widths[i]}"' if widths else "") + f">{e(c)}</th>" for i, c in enumerate(cols))
-    out = [f'<table class="{cls}">', f"<tr>{th}</tr>"]
-    for i, row in enumerate(rows):
-        attr = ' class="hl"' if hl is not None and i == hl else ""
-        out.append(f"<tr{attr}>" + "".join(f"<td>{e(str(c))}</td>" for c in row) + "</tr>")
-    return "\n".join(out + ["</table>"])
+def table(cols, rows, widths=None, cls="t24", hl=None):
+    return K._table(cols, [[str(c) for c in r] for r in rows], cls or "t24", [int(w.rstrip("%")) for w in widths] if widths else None, hl)
 
 def card(label, value, sub, i=0):
     return f'<div class="card rise" style="--i:{i}"><p class="label">{e(label)}</p><p class="num">{e(value)}</p><p class="sub">{e(sub)}</p></div>'
 
 # ---------- 1 cover ----------
-slide("cover", "dark cover", f'''<div class="band" aria-hidden="true"></div>
-<div class="rule" aria-hidden="true"></div>
-<p class="eyebrow">Project finance model · Kingdom of Saudi Arabia</p>
-<h1>Project Rimal<br>Solar PV IPP</h1>
-<p class="lede">{num(a.capacity_mwac, 0)} MWac utility-scale solar · 25-year PPA · debt sizing, credit and returns analysis</p>
-<p class="pill">Hypothetical case for training and demonstration · not an actual transaction</p>''', foot=False)
+slides.append({"type": "cover", "id": "cover", "eyebrow": "Project finance model · Kingdom of Saudi Arabia", "title": ["Project Rimal", "Solar PV IPP"],
+               "lede": f"{num(a.capacity_mwac, 0)} MWac utility-scale solar · 25-year PPA · debt sizing, credit and returns analysis",
+               "tag": "Hypothetical case for training and demonstration · not an actual transaction"})
 
 # ---------- 2 summary ----------
 slide("summary", "light", f'''{head("Executive summary", "A gearing-capped, fully contracted deal that clears lenders but not the 8% equity hurdle")}
@@ -107,7 +103,7 @@ def legend(items):
 # ---------- 5 operations ----------
 slide("operations", "light", f'''{head("Operations", "Revenue declines only with 0.4% a year degradation")}
 <div class="split">
-<div class="col-l">{legend([("amber", "Revenue"), ("navy", "EBITDA"), ("blue dash", "CFADS (dashed)")])}
+<div class="col-l">{legend([("blue", "Revenue"), ("navy", "EBITDA"), ("steel", "CFADS (dashed)")])}
 {line_chart([(ops['revenue'].values, '#1F5AA6', False), (ops['ebitda'].values, '#0A2540', False), (ops['cfads'].values, '#7F9CC2', True)], 80)}
 <p class="axisnote">USD m per year, P50 generation</p></div>
 <div class="col-r stats">
@@ -154,7 +150,7 @@ slide("sizing", "light", f'''{head("Debt sizing", "Below a 1.30x target, the gea
 
 # ---------- 9 returns ----------
 def hbar(label, v, vmax, cls, txt, i):
-    return f'<div class="hrow rise" style="--i:{i}"><p class="hl-label">{e(label)}</p><div class="track"><div class="bar {cls}" style="width:{max(v, 0) / vmax * 100:.1f}%"></div></div><p class="hval">{e(txt)}</p></div>'
+    return f'<div class="hrow rise" style="--i:{i}"><p class="hl-label">{e(label)}</p><div class="track"><div class="bar {cls}" style="width:{max(v, 0) / vmax * 80:.1f}%"></div><p class="bv">{e(txt)}</p></div></div>'
 slide("returns", "light", f'''{head("Sponsor returns", f"Leverage lifts {pct(m['project_irr_post_tax'], 2)} to {pct(m['equity_irr'], 2)}, still short of 8%")}
 <div class="hbars">
 {hbar("Project IRR, pre-tax", m['project_irr_pre_tax'], .1, "blue", pct(m['project_irr_pre_tax'], 2), 0)}
@@ -250,18 +246,76 @@ slide("method", "dark", f'''{head("Methodology", "One quarterly engine behind ev
 <li>Sources: public awards and tax guides, each page opened and logged in the source register.</li>
 </ul>''')
 
-order = list(slides)
-sections = {"s1": {"description": "Deal at a glance and market context", "start": "cover"},
-            "s2": {"description": "Funding, operations and debt coverage", "start": "sources"},
-            "s3": {"description": "Debt sizing and sponsor returns", "start": "sizing"},
-            "s4": {"description": "Scenarios, risk ranking and sensitivities", "start": "scenarios"},
-            "s5": {"description": "Financing structure and syndication", "start": "structures"},
-            "s6": {"description": "Recommendations and method", "start": "recommendations"}}
-deck = {"v": 5, "createdOnFiles": {"v": 1, "at": "2026-12-05T11:07:56Z"}, "lists": "css", "format": {"v": 1, "shared": ["project/deck.css"]},
-        "title": "Project Rimal Solar PV IPP - Project Finance Deck", "order": order, "cover": "cover", "sections": sections,
-        "faces": {"plex": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"}},
-        "designSystems": []}
-(P / "deck.json").write_text(json.dumps(deck, ensure_ascii=False, indent=1), encoding="utf-8")
-for sid, html in slides.items():
-    (P / "slides" / f"{sid}.html").write_text(html, encoding="utf-8")
-print(order)
+sections = [("Deal at a glance and market context", "cover"), ("Funding, operations and debt coverage", "sources"),
+            ("Debt sizing and sponsor returns", "sizing"), ("Scenarios, risk ranking and sensitivities", "scenarios"),
+            ("Financing structure and syndication", "structures"), ("Recommendations and method", "recommendations")]
+print(K.deck(ROOT, "Project Rimal Solar PV IPP - Project Finance Deck", slides, FOOT, sections))
+
+# ---------- canvas: credit summary (tear sheet) and dashboard concept, from the same run ----------
+fx = lambda v, d=1: f"USD {num(v, d)}m"  # noqa: E731
+breakeven = be["Tariff for equity IRR = cost of equity (USD/MWh)"]
+gap = breakeven - a.tariff_usd_mwh
+fixed = [(s_, sc.loc[s_]) for s_ in ["Base", "Upside", "Downside", "Severe downside"]]
+scen_rows = [[s_, xx(rr["fixed_min_dscr"]), pct(rr["fixed_equity_irr"]), f"{int(rr['fixed_lockup_quarters'])}", num(rr["fixed_sponsor_cure_total"])] for s_, rr in fixed]
+scen_head = ["Case", "Min DSCR", "Equity IRR", "Lock-up qtrs", "Cure (USD m)"]
+cover_txt = (f"Debt still covers 1.00x with a {pct(1 - be['Generation factor for min DSCR = 1.00x (base debt)'])} generation shortfall "
+             f"or a {pct(be['Opex factor for min DSCR = 1.00x (base debt)'] - 1, 0)} opex increase.")
+top_risks = tor.sort_values("delta_equity_irr").head(6)
+stack_debt = [(f"Senior debt {num(m['debt'])} · {pct(dshare, 0)}", round(dshare * 100, 1), K.NAVY), (f"Equity {num(m['equity'])}", round((1 - dshare) * 100, 1), K.LIGHT)]
+gcol = [K.NAVY, K.BLUE, K.LIGHT]
+short = lambda g_: next((v for k, v in (("commercial", "Commercial"), ("eca", "ECA-covered"), ("islamic", "Islamic")) if k in g_.lower()), g_)  # noqa: E731
+stack_syn = [(f"{short(g_)} {pct(v_, 0)}", round(v_ * 100, 1), gcol[i % 3]) for i, (g_, v_) in enumerate(gshare.sort_values(ascending=False).items())]
+syn_txt = (f"Upfront fee {pct(a.upfront_fee, 2)} (USD {syn['total_fee'].sum():.2f}m). ECA premium {pct(a.eca_premium, 1)} of the covered tranche "
+           f"(USD {r.uses['ECA premium']:.2f}m), financed. Largest single lender {pct(syn['share_of_debt'].max())}. Lender names are generic.")
+cond_l = "Independent P50/P90 yield report · EPC delay LDs covering debt service · PPA legal review"
+cond_s = f"Tariff of at least USD {breakeven:.2f}/MWh to clear {pct(a.cost_of_equity, 0)} · locked EPC price · post-COD refinancing plan ({pp(st.iloc[3]['equity_irr'] - st.iloc[0]['equity_irr'])})"
+onepager = {
+    "page_title": "Project Rimal credit summary", "h": 1140, "board": "Credit summary (tear sheet)", "eyebrow": "Project Rimal · Credit summary",
+    "title": f"{num(a.capacity_mwac, 0)} MWac solar PV, Saudi Arabia: USD {m['debt']:,.0f}m senior facility",
+    "subline": f"25-year PPA at USD {a.tariff_usd_mwh:.2f}/MWh · {a.construction_quarters}-quarter build · sculpted to {xx(a.target_dscr)} over {a.debt_tenor_years:.0f} years, capped at {pct(m['gearing'], 0)} gearing",
+    "rec_title": "Recommendation", "rec_lines": [("Lenders:", "support, with the covenant package"), ("Sponsor:", "approve only on conditions")],
+    "kpis": [("Total project cost", f"USD {m['total_uses']:,.0f}m", f"USD {m['cost_per_kwac']:,.0f} per kWac"),
+             ("Senior debt", f"USD {m['debt']:,.0f}m", f"{pct(m['gearing'], 0)} gearing · cap binds"),
+             ("Minimum DSCR", xx(m["min_dscr"]), f"LLCR {xx(m['llcr_at_cod'])} · PLCR {xx(m['plcr_at_cod'])}"),
+             ("Equity IRR", pct(m["equity_irr"], 2), f"vs {pct(a.cost_of_equity, 0)} hurdle · {xx(m['equity_multiple'])}"),
+             ("Tenor from COD", f"{m['debt_tenor_from_cod_years']:.0f} years", "2-year PPA tail")],
+    "left": [{"title": "Sources and uses (USD m)", "stack": stack_debt, "table": (["Use of funds", "USD m"], [list(u) for u in uses]), "total": True},
+             {"title": "Covenant package", "table": (["Term", "Level"], [["Distribution lock-up", f"DSCR below {xx(a.lockup_dscr)}"], ["Event of default", f"DSCR below {xx(a.default_dscr)}"],
+                                                                         ["Debt service reserve", f"6 months, USD {m['dsra_initial']:,.1f}m at COD"], ["Maintenance reserve", "Funded from CFADS"],
+                                                                         ["Interest rate hedging", f"At least {pct(a.hedge_ratio, 0)} of debt"]])},
+             {"title": "Year-1 operations (P50)", "text": f"{m['year1_generation_gwh']:,.0f} GWh generated · revenue USD {m['year1_revenue']:,.1f}m · EBITDA USD {m['year1_ebitda']:,.1f}m "
+                                                          f"({pct(m['year1_ebitda'] / m['year1_revenue'], 0)} margin) · CFADS USD {m['year1_cfads']:,.1f}m."}],
+    "right": [{"title": "Scenarios, base debt held", "table": (scen_head, scen_rows), "text": cover_txt},
+              {"title": "Syndication (illustrative)", "stack": stack_syn,
+               "table": (["Lender group", "Role", "Lenders", "Hold", "Fees"], [[g["group"], g["role"], f"{g['lenders']:.0f}", num(g["final_hold"]), f"{g['total_fee']:.2f}"] for _, g in grp.iterrows()]),
+               "text": syn_txt}],
+    "risks_title": "Key risks: change in equity IRR, base debt held",
+    "risks": [(s_, pp(rr["delta_equity_irr"]), f"Min DSCR {xx(rr['min_dscr'])}") for s_, rr in top_risks.head(4).iterrows()],
+    "boxes": [("Lender conditions", cond_l), ("Sponsor conditions", cond_s)], "foot": FOOT}
+ck = run_checks(r)
+dash = {
+    "page_title": "Project Rimal dashboard concept", "h": 1310, "board": "Model dashboard concept", "brand": "Project Rimal · PF model", "tag": "Hypothetical · illustrative",
+    "toggles": ["Base", "Upside", "Downside", "Severe"], "toggle_label": "Scenario",
+    "nav": ["Overview", "Assumptions", "Operations", "Debt and coverage", "Returns", "Scenarios", "Sensitivities", "Structures", "Financing and syndication", "Sources and checks"],
+    "side_note": ("Model checks", f"{sum(c['passed'] for c in ck)} of {len(ck)} passing", "Balance sheet balances, debt repaid at maturity, sources equal uses"),
+    "title": "Overview", "subline": f"{num(a.capacity_mwac, 0)} MWac solar PV · 25-year PPA at USD {a.tariff_usd_mwh:.2f}/MWh · financial close {a.financial_close:%b-%Y} · COD {m['cod_date']:%b-%Y}",
+    "alert": (f"Equity IRR {pct(m['equity_irr'], 2)} is {'below' if m['equity_irr'] < a.cost_of_equity else 'above'} the {pct(a.cost_of_equity, 0)} hurdle.",
+              f"Break-even tariff USD {breakeven:.2f}/MWh, USD {abs(gap):.2f} {'above' if gap >= 0 else 'below'} the PPA."),
+    "kpis": [("Senior debt", f"USD {m['debt']:,.0f}m", f"{pct(m['gearing'], 0)} gearing · cap binds"),
+             ("Min DSCR", xx(m["min_dscr"]), f"Target {xx(a.target_dscr)} · lock-up {xx(a.lockup_dscr)}"),
+             ("LLCR at COD", xx(m["llcr_at_cod"]), f"PLCR {xx(m['plcr_at_cod'])} at COD"),
+             ("Equity IRR", pct(m["equity_irr"], 2), f"Hurdle {pct(a.cost_of_equity, 2)} · {xx(m['equity_multiple'])}"),
+             (f"Equity NPV at {pct(a.cost_of_equity, 0)}", fx(m["equity_npv"]), "Below hurdle" if m["equity_npv"] < 0 else "Above hurdle"),
+             ("Payback", f"{m['equity_payback_years_from_fc']:.2f} yrs", "From financial close")],
+    "chart": {"title": "CFADS and debt service, USD m a year", "sub": f"Sculpted to a flat {xx(m['min_dscr'])} DSCR from COD to the final repayment in {m['final_maturity']:%Y}",
+              "labels": [str(y) for y in years], "ticks": [str(y) for y in years[::6]],
+              "series": [("Debt service", [float(v) for v in ops["debt_service"].values], K.NAVY),
+                         ("CFADS headroom", [max(float(c_ - d_), 0) for c_, d_ in zip(ops["cfads"].values, ops["debt_service"].values)], K.LIGHT)]},
+    "rows": [[{"title": "Scenarios, base debt held", "table": (scen_head, scen_rows), "text": f"Lock-up below {xx(a.lockup_dscr)}, default below {xx(a.default_dscr)}. " + cover_txt},
+              {"title": "What moves equity IRR (pp, base debt held)", "bars": [(s_, rr["delta_equity_irr"] * 100, pp(rr["delta_equity_irr"])) for s_, rr in top_risks.iterrows()]}],
+             [{"title": f"Sources and uses, USD {num(m['total_uses'])}m", "stack": stack_debt, "table": (["Use", "USD m"], [list(u) for u in uses]), "total": True},
+              {"title": "Syndication (illustrative)", "stack": stack_syn,
+               "table": (["Lender group", "Role", "Lenders", "Hold, USD m", "Fees, USD m"], [[g["group"], g["role"], f"{g['lenders']:.0f}", num(g["final_hold"]), f"{g['total_fee']:.2f}"] for _, g in grp.iterrows()]),
+               "text": syn_txt}]],
+    "foot": FOOT}
+K.canvas(Path(__file__).resolve().parent / "canvas", "Project Rimal - Credit One-Pager and Dashboard Design", onepager, dash)

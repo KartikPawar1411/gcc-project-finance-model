@@ -2,206 +2,58 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Project Rimal model dashboard</title>
+<title>Project Rimal dashboard concept</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&amp;display=swap">
 <style>
 body{margin:0}
 a{color:#1F5AA6}a:hover{color:#0A2540}
-.t{width:100%;border-collapse:collapse;font-size:14px;color:#0A2540;min-width:520px}
-.t th{font-size:12px;font-weight:600;color:#5E6878;text-align:left;padding:8px 10px;border-bottom:1px solid #D0D7E1}
-.t td{padding:8px 10px;border-bottom:1px solid #EEF2F7}
+.t{width:100%;border-collapse:collapse;font-size:13px;color:#1F2A37}
+.t th{font-size:11px;font-weight:700;color:#0A2540;text-align:left;padding:5px 8px;background:#F5F7FA;border-bottom:1.5px solid #0A2540}
+.t td{padding:5px 8px;border-bottom:1px solid #E3E8EF}
 .t .n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.tot td{font-weight:700;color:#0A2540;border-bottom:none;border-top:1.5px solid #0A2540}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #FFFFFF; font-family: 'IBM Plex Sans', Arial, sans-serif; color: #3F4A5A">
-
-<div style="background: #0A2540; padding: 14px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<div style="display: flex; align-items: center; gap: 12px">
-<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="7" fill="none" stroke="#A9C1E0" stroke-width="2.5"></circle><path d="M14 1v4M14 23v4M1 14h4M23 14h4M4.8 4.8l2.8 2.8M20.4 20.4l2.8 2.8M4.8 23.2l2.8-2.8M20.4 7.6l2.8-2.8" stroke="#A9C1E0" stroke-width="2" stroke-linecap="round"></path></svg>
-<p style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #FFFFFF">Project Rimal · PF model</p>
-<p style="margin: 0; font-size: 12px; font-weight: 600; color: #0A2540; background: #A9C1E0; border-radius: 2px; padding: 4px 10px">Hypothetical · illustrative</p>
+<div style="min-height: 100vh; background: #F3F5F8; font-family: Arial, 'Arimo', Helvetica, sans-serif; color: #1F2A37">
+<div style="background: #0A2540; padding: 12px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 3px solid #1F5AA6"><div style="display: flex; align-items: center; gap: 12px"><p style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 17px; font-weight: 700; color: #FFFFFF">Project Rimal · PF model</p><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #0A2540; background: #A9C1E0; padding: 4px 8px">Hypothetical · illustrative</p></div><div style="display: flex; flex-wrap: wrap; gap: 0" role="group" aria-label="Scenario"><button style="font: 700 13px Arial, Helvetica, sans-serif; color: #0A2540; background: #FFFFFF; border: 1px solid #FFFFFF; border-radius: 0; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="true">Base</button><button style="font: 700 13px Arial, Helvetica, sans-serif; color: #C9D3DF; background: transparent; border: 1px solid #2A4466; border-radius: 0; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="false">Upside</button><button style="font: 700 13px Arial, Helvetica, sans-serif; color: #C9D3DF; background: transparent; border: 1px solid #2A4466; border-radius: 0; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="false">Downside</button><button style="font: 700 13px Arial, Helvetica, sans-serif; color: #C9D3DF; background: transparent; border: 1px solid #2A4466; border-radius: 0; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="false">Severe</button></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; max-width: 1440px; margin: 0 auto; padding: 24px 28px; box-sizing: border-box">
+<nav style="flex: 1 1 200px; max-width: 230px; display: flex; flex-direction: column; gap: 0; border: 1px solid #D0D7E1; background: #FFFFFF; align-self: flex-start" aria-label="Sections"><p style="margin: 0; padding: 10px 14px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #FFFFFF; background: #0A2540">Sections</p><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; background: #E4ECF6; color: #0A2540; font-weight: 700; border-left: 3px solid #0A2540; font-size: 13px; text-decoration: none">Overview</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Assumptions</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Operations</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Debt and coverage</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Returns</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Scenarios</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Sensitivities</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Structures</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Financing and syndication</a><a href="#" style="display: block; padding: 11px 14px; border-top: 1px solid #E3E8EF; color: #1F2A37; font-size: 13px; text-decoration: none">Sources and checks</a><div style="padding: 12px 14px; border-top: 1px solid #D0D7E1; background: #F5F7FA; display: flex; flex-direction: column; gap: 4px"><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5E6878">Model checks</p><p style="margin: 0; font-size: 13px; font-weight: 700; color: #0A2540">26 of 26 passing</p><p style="margin: 0; font-size: 11px; line-height: 1.4; color: #1F2A37">Balance sheet balances, debt repaid at maturity, sources equal uses</p></div></nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px"><div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 2px solid #0A2540"><h1 style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 26px; font-weight: 700; color: #0A2540">Overview</h1><p style="margin: 0; font-size: 13px; line-height: 1.45; color: #5E6878">1,500 MWac solar PV · 25-year PPA at USD 14.50/MWh · financial close Jan-2027 · COD Jan-2029</p></div>
+<div style="padding: 10px 14px; background: #F5F7FA; border: 1px solid #D0D7E1; border-left: 4px solid #0A2540"><p style="margin: 0; font-size: 13px; line-height: 1.45; color: #0A2540"><b>Equity IRR 6.97% is below the 8% hurdle.</b> Break-even tariff USD 14.81/MWh, USD 0.31 above the PPA.</p></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid #D0D7E1; border-top: 3px solid #0A2540"><div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; "><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5E6878">Senior debt</p><p style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 22px; font-weight: 700; color: #0A2540">USD 540m</p><p style="margin: 0; font-size: 11px; color: #1F2A37">80% gearing · cap binds</p></div><div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid #D0D7E1"><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5E6878">Min DSCR</p><p style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 22px; font-weight: 700; color: #0A2540">1.26x</p><p style="margin: 0; font-size: 11px; color: #1F2A37">Target 1.20x · lock-up 1.10x</p></div><div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid #D0D7E1"><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5E6878">LLCR at COD</p><p style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 22px; font-weight: 700; color: #0A2540">1.26x</p><p style="margin: 0; font-size: 11px; color: #1F2A37">PLCR 1.31x at COD</p></div><div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid #D0D7E1"><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5E6878">Equity IRR</p><p style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 22px; font-weight: 700; color: #0A2540">6.97%</p><p style="margin: 0; font-size: 11px; color: #1F2A37">Hurdle 8.00% · 2.51x</p></div><div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid #D0D7E1"><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5E6878">Equity NPV at 8%</p><p style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 22px; font-weight: 700; color: #0A2540">USD −12.8m</p><p style="margin: 0; font-size: 11px; color: #1F2A37">Below hurdle</p></div><div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid #D0D7E1"><p style="margin: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #5E6878">Payback</p><p style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 22px; font-weight: 700; color: #0A2540">14.75 yrs</p><p style="margin: 0; font-size: 11px; color: #1F2A37">From financial close</p></div></div>
+<section style="background: #FFFFFF; border: 1px solid #D0D7E1; padding: 0 0 14px; display: flex; flex-direction: column; gap: 10px"><div style="background: #0A2540; padding: 6px 10px"><h2 style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #FFFFFF">CFADS and debt service, USD m a year</h2></div><div style="padding: 0 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px"><p style="margin: 0; font-size: 12px; line-height: 1.45; color: #5E6878">Sculpted to a flat 1.26x DSCR from COD to the final repayment in 2051</p><div style="display: flex; gap: 16px; align-items: center"><div style="display: flex; align-items: center; gap: 6px"><div style="width: 12px; height: 12px; background: #0A2540"></div><p style="margin: 0; font-size: 11px; color: #0A2540">Debt service</p></div><div style="display: flex; align-items: center; gap: 6px"><div style="width: 12px; height: 12px; background: #A9C1E0"></div><p style="margin: 0; font-size: 11px; color: #0A2540">CFADS headroom</p></div></div></div><div style="overflow-x: auto; padding: 0 16px"><div style="display: flex; align-items: flex-end; gap: 4px; height: 214px; min-width: 560px; border-bottom: 1px solid #5E6878"><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2029"><div style="height: 39.7px; background: #A9C1E0"></div><div style="height: 150.3px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2030"><div style="height: 39.4px; background: #A9C1E0"></div><div style="height: 149.1px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2031"><div style="height: 38.9px; background: #A9C1E0"></div><div style="height: 147.4px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2032"><div style="height: 38.5px; background: #A9C1E0"></div><div style="height: 145.9px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2033"><div style="height: 38.2px; background: #A9C1E0"></div><div style="height: 144.5px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2034"><div style="height: 37.8px; background: #A9C1E0"></div><div style="height: 143.0px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2035"><div style="height: 37.4px; background: #A9C1E0"></div><div style="height: 141.5px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2036"><div style="height: 37.0px; background: #A9C1E0"></div><div style="height: 140.0px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2037"><div style="height: 36.1px; background: #A9C1E0"></div><div style="height: 136.7px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2038"><div style="height: 35.3px; background: #A9C1E0"></div><div style="height: 133.8px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2039"><div style="height: 34.7px; background: #A9C1E0"></div><div style="height: 131.2px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2040"><div style="height: 35.6px; background: #A9C1E0"></div><div style="height: 134.8px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2041"><div style="height: 35.8px; background: #A9C1E0"></div><div style="height: 135.4px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2042"><div style="height: 35.3px; background: #A9C1E0"></div><div style="height: 133.8px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2043"><div style="height: 34.2px; background: #A9C1E0"></div><div style="height: 129.4px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2044"><div style="height: 33.7px; background: #A9C1E0"></div><div style="height: 127.5px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2045"><div style="height: 33.2px; background: #A9C1E0"></div><div style="height: 125.7px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2046"><div style="height: 32.7px; background: #A9C1E0"></div><div style="height: 123.9px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2047"><div style="height: 32.2px; background: #A9C1E0"></div><div style="height: 122.0px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2048"><div style="height: 31.7px; background: #A9C1E0"></div><div style="height: 120.2px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2049"><div style="height: 31.3px; background: #A9C1E0"></div><div style="height: 118.3px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2050"><div style="height: 30.8px; background: #A9C1E0"></div><div style="height: 116.5px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2051"><div style="height: 30.3px; background: #A9C1E0"></div><div style="height: 114.6px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2052"><div style="height: 142.5px; background: #A9C1E0"></div><div style="height: 0.0px; background: #0A2540"></div></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%" title="2053"><div style="height: 148.2px; background: #A9C1E0"></div><div style="height: 0.0px; background: #0A2540"></div></div></div><div style="display: flex; justify-content: space-between; min-width: 560px; padding-top: 6px"><p style="margin: 0; font-size: 11px; color: #5E6878">2029</p><p style="margin: 0; font-size: 11px; color: #5E6878">2035</p><p style="margin: 0; font-size: 11px; color: #5E6878">2041</p><p style="margin: 0; font-size: 11px; color: #5E6878">2047</p><p style="margin: 0; font-size: 11px; color: #5E6878">2053</p></div></div></section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px"><section style="background: #FFFFFF; border: 1px solid #D0D7E1; padding: 0 0 14px"><div style="display: flex; flex-direction: column; gap: 8px">
+<div style="background: #0A2540; padding: 6px 10px"><h2 style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #FFFFFF">Scenarios, base debt held</h2></div>
+<div style="padding: 0 14px; display: flex; flex-direction: column; gap: 8px"><div style="overflow-x: auto"><table class="t"><tr><th>Case</th><th class="n">Min DSCR</th><th class="n">Equity IRR</th><th class="n">Lock-up qtrs</th><th class="n">Cure (USD m)</th></tr><tr><td>Base</td><td class="n">1.26x</td><td class="n">7.0%</td><td class="n">0</td><td class="n">0.0</td></tr><tr><td>Upside</td><td class="n">1.30x</td><td class="n">10.6%</td><td class="n">0</td><td class="n">0.0</td></tr><tr><td>Downside</td><td class="n">1.03x</td><td class="n">(1.1%)</td><td class="n">42</td><td class="n">0.0</td></tr><tr><td>Severe downside</td><td class="n">0.78x</td><td class="n">n/a</td><td class="n">88</td><td class="n">50.0</td></tr></table></div><p style="margin: 0; font-size: 12px; line-height: 1.45; color: #1F2A37">Lock-up below 1.10x, default below 1.05x. Debt still covers 1.00x with a 14.6% generation shortfall or a 52% opex increase.</p></div>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 6px" role="group" aria-label="Scenario">
-<button style="font: 600 14px 'IBM Plex Sans', Arial, sans-serif; color: #0A2540; background: #FFFFFF; border: none; border-radius: 3px; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="true">Base</button>
-<button style="font: 500 14px 'IBM Plex Sans', Arial, sans-serif; color: #C9D3DF; background: transparent; border: 1px solid #2A4466; border-radius: 3px; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="false">Upside</button>
-<button style="font: 500 14px 'IBM Plex Sans', Arial, sans-serif; color: #C9D3DF; background: transparent; border: 1px solid #2A4466; border-radius: 3px; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="false">Downside</button>
-<button style="font: 500 14px 'IBM Plex Sans', Arial, sans-serif; color: #C9D3DF; background: transparent; border: 1px solid #2A4466; border-radius: 3px; padding: 0 16px; min-height: 44px; cursor: pointer" aria-pressed="false">Severe</button>
-<button style="font: 600 14px 'IBM Plex Sans', Arial, sans-serif; color: #0A2540; background: #A9C1E0; border: none; border-radius: 3px; padding: 0 16px; min-height: 44px; cursor: pointer; margin-left: 8px">Export Excel</button>
+</section><section style="background: #FFFFFF; border: 1px solid #D0D7E1; padding: 0 0 14px"><div style="display: flex; flex-direction: column; gap: 8px">
+<div style="background: #0A2540; padding: 6px 10px"><h2 style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #FFFFFF">What moves equity IRR (pp, base debt held)</h2></div>
+<div style="padding: 0 14px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex: 0 0 170px; font-size: 12px; color: #1F2A37">Lower PPA tariff -10% (bid stage)</p><div style="flex: 1; display: flex; align-items: center; gap: 6px; border-left: 1px solid #5E6878; min-height: 18px"><div style="height: 14px; width: 78%; background: #7F9CC2"></div><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap">(5.13 pp)</p></div></div><div style="display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex: 0 0 170px; font-size: 12px; color: #1F2A37">Construction cost overrun +15%</p><div style="flex: 1; display: flex; align-items: center; gap: 6px; border-left: 1px solid #5E6878; min-height: 18px"><div style="height: 14px; width: 64%; background: #7F9CC2"></div><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap">(4.21 pp)</p></div></div><div style="display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex: 0 0 170px; font-size: 12px; color: #1F2A37">Lower generation -7% (P90-type)</p><div style="flex: 1; display: flex; align-items: center; gap: 6px; border-left: 1px solid #5E6878; min-height: 18px"><div style="height: 14px; width: 53%; background: #7F9CC2"></div><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap">(3.51 pp)</p></div></div><div style="display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex: 0 0 170px; font-size: 12px; color: #1F2A37">Grid curtailment 5%, no deemed energy</p><div style="flex: 1; display: flex; align-items: center; gap: 6px; border-left: 1px solid #5E6878; min-height: 18px"><div style="height: 14px; width: 38%; background: #7F9CC2"></div><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap">(2.48 pp)</p></div></div><div style="display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex: 0 0 170px; font-size: 12px; color: #1F2A37">Higher opex +20%</p><div style="flex: 1; display: flex; align-items: center; gap: 6px; border-left: 1px solid #5E6878; min-height: 18px"><div style="height: 14px; width: 29%; background: #7F9CC2"></div><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap">(1.88 pp)</p></div></div><div style="display: flex; align-items: center; gap: 10px"><p style="margin: 0; flex: 0 0 170px; font-size: 12px; color: #1F2A37">Higher degradation 0.8%/yr</p><div style="flex: 1; display: flex; align-items: center; gap: 6px; border-left: 1px solid #5E6878; min-height: 18px"><div style="height: 14px; width: 26%; background: #7F9CC2"></div><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap">(1.73 pp)</p></div></div></div></div>
 </div>
+</section></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px"><section style="background: #FFFFFF; border: 1px solid #D0D7E1; padding: 0 0 14px"><div style="display: flex; flex-direction: column; gap: 8px">
+<div style="background: #0A2540; padding: 6px 10px"><h2 style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #FFFFFF">Sources and uses, USD 675.3m</h2></div>
+<div style="padding: 0 14px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; height: 34px; overflow: hidden"><div style="width: 80.0%; background: #0A2540; display: flex; align-items: center; padding: 0 10px; min-width: 0"><p style="margin: 0; font-size: 12px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden">Senior debt 540.2 · 80%</p></div><div style="width: 20.0%; background: #A9C1E0; display: flex; align-items: center; padding: 0 10px; min-width: 0"><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap; overflow: hidden">Equity 135.1</p></div></div><div style="overflow-x: auto"><table class="t"><tr><th>Use</th><th class="n">USD m</th></tr><tr><td>EPC contract</td><td class="n">540.0</td></tr><tr><td>Contingency</td><td class="n">21.6</td></tr><tr><td>Development &amp; owner&#x27;s costs</td><td class="n">18.0</td></tr><tr><td>Grid interconnection</td><td class="n">25.0</td></tr><tr><td>Land &amp; site preparation</td><td class="n">6.0</td></tr><tr><td>Financing costs (IDC, fees, ECA premium)</td><td class="n">37.8</td></tr><tr><td>Initial DSRA funding</td><td class="n">20.3</td></tr><tr><td>Initial working capital</td><td class="n">6.6</td></tr><tr class="tot"><td>Total uses</td><td class="n">675.3</td></tr></table></div></div>
 </div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 28px; max-width: 1440px; margin: 0 auto; padding: 28px; box-sizing: border-box">
-
-<nav style="flex: 1 1 200px; max-width: 240px; display: flex; flex-direction: column; gap: 2px" aria-label="Model sections">
-<p style="margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #5E6878">Sections</p>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; background: #0A2540; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Overview</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Assumptions</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Operations</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Debt and coverage</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Returns</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Scenarios</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Sensitivities</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Structures</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Financing and syndication</a>
-<a href="#" style="display: block; padding: 11px 14px; border-radius: 3px; color: #0A2540; font-size: 14px; text-decoration: none">Sources and checks</a>
-<div style="margin-top: 16px; padding: 14px; border-radius: 4px; background: #EEF2F7; display: flex; flex-direction: column; gap: 6px">
-<p style="margin: 0; font-size: 12px; font-weight: 600; color: #5E6878">Model checks</p>
-<p style="margin: 0; font-size: 14px; font-weight: 600; color: #0A2540">All passing</p>
-<p style="margin: 0; font-size: 12px; line-height: 1.4">Balance sheet balances, debt repaid at maturity, sources equal uses</p>
+</section><section style="background: #FFFFFF; border: 1px solid #D0D7E1; padding: 0 0 14px"><div style="display: flex; flex-direction: column; gap: 8px">
+<div style="background: #0A2540; padding: 6px 10px"><h2 style="margin: 0; font-family: Arial, 'Arimo', Helvetica, sans-serif; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #FFFFFF">Syndication (illustrative)</h2></div>
+<div style="padding: 0 14px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; height: 34px; overflow: hidden"><div style="width: 50.0%; background: #0A2540; display: flex; align-items: center; padding: 0 10px; min-width: 0"><p style="margin: 0; font-size: 12px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden">Commercial 50%</p></div><div style="width: 30.0%; background: #1F5AA6; display: flex; align-items: center; padding: 0 10px; min-width: 0"><p style="margin: 0; font-size: 12px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden">ECA-covered 30%</p></div><div style="width: 20.0%; background: #A9C1E0; display: flex; align-items: center; padding: 0 10px; min-width: 0"><p style="margin: 0; font-size: 12px; font-weight: 700; color: #0A2540; white-space: nowrap; overflow: hidden">Islamic 20%</p></div></div><div style="overflow-x: auto"><table class="t"><tr><th>Lender group</th><th>Role</th><th class="n">Lenders</th><th class="n">Hold, USD m</th><th class="n">Fees, USD m</th></tr><tr><td>Saudi and international commercial banks</td><td>MLA</td><td class="n">4</td><td class="n">162.1</td><td class="n">2.46</td></tr><tr><td>Saudi and international commercial banks</td><td>Participant</td><td class="n">5</td><td class="n">108.0</td><td class="n">0.81</td></tr><tr><td>ECA-covered lenders</td><td>MLA</td><td class="n">2</td><td class="n">162.1</td><td class="n">2.13</td></tr><tr><td>Saudi Islamic banks</td><td>MLA</td><td class="n">3</td><td class="n">81.0</td><td class="n">1.15</td></tr><tr><td>Saudi Islamic banks</td><td>Participant</td><td class="n">2</td><td class="n">27.0</td><td class="n">0.20</td></tr></table></div><p style="margin: 0; font-size: 12px; line-height: 1.45; color: #1F2A37">Upfront fee 1.25% (USD 6.75m). ECA premium 4.0% of the covered tranche (USD 6.48m), financed. Largest single lender 15.0%. Lender names are generic.</p></div>
 </div>
-</nav>
-
-<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
-<div style="display: flex; flex-direction: column; gap: 6px">
-<h1 style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 32px; font-weight: 700; color: #0A2540">Overview</h1>
-<p style="margin: 0; font-size: 14px">1,500 MWac solar PV · 25-year PPA at USD 14.50/MWh · financial close Jan-2027 · COD Jan-2029</p>
-</div>
-</div>
-
-<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 4px; background: #EEF2F7; border: 1px solid #1F5AA6">
-<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l8.5 15h-17z" fill="none" stroke="#1F5AA6" stroke-width="1.8" stroke-linejoin="round"></path><path d="M10 8v4M10 14.5v.5" stroke="#1F5AA6" stroke-width="1.8" stroke-linecap="round"></path></svg>
-<p style="margin: 0; font-size: 14px; color: #0A2540"><b>Equity IRR 6.97% is below the 8% hurdle.</b> Break-even tariff USD 14.81/MWh, USD 0.31 above the PPA.</p>
-</div>
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
-<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
-<div style="background: #FFFFFF; border: 1px solid #DDE3EB; border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
-<p style="margin: 0; font-size: 12px; font-weight: 600; color: #5E6878">{{k.label}}</p>
-<p style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 28px; font-weight: 600; color: #0A2540">{{k.value}}</p>
-<p style="margin: 0; font-size: 12px">{{k.sub}}</p>
-</div>
-</sc-for>
-</div>
-
-<section style="background: #FFFFFF; border: 1px solid #DDE3EB; border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
-<div style="display: flex; flex-direction: column; gap: 4px">
-<h2 style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #0A2540">CFADS and debt service, USD m a year</h2>
-<p style="margin: 0; font-size: 13px">Sculpted to a flat 1.26x DSCR from COD to the final repayment in 2051</p>
-</div>
-<div style="display: flex; gap: 16px; align-items: center">
-<div style="display: flex; align-items: center; gap: 6px"><div style="width: 14px; height: 14px; border-radius: 3px; background: #A9C1E0"></div><p style="margin: 0; font-size: 12px; color: #0A2540">CFADS headroom</p></div>
-<div style="display: flex; align-items: center; gap: 6px"><div style="width: 14px; height: 14px; border-radius: 3px; background: #0A2540"></div><p style="margin: 0; font-size: 12px; color: #0A2540">Debt service</p></div>
-</div>
-</div>
-<div style="overflow-x: auto">
-<div style="display: flex; align-items: flex-end; gap: 4px; height: 220px; min-width: 620px; border-bottom: 1px solid #D0D7E1">
-<sc-for list="{{years}}" as="y" hint-placeholder-count="25">
-<div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%">
-<div style="height: {{y.headH}}; background: #A9C1E0; border-radius: 1px 1px 0 0"></div>
-<div style="height: {{y.dsH}}; background: #0A2540"></div>
-</div>
-</sc-for>
-</div>
-<div style="display: flex; justify-content: space-between; min-width: 620px; padding-top: 6px">
-<p style="margin: 0; font-size: 12px; color: #5E6878">2029</p>
-<p style="margin: 0; font-size: 12px; color: #5E6878">2035</p>
-<p style="margin: 0; font-size: 12px; color: #5E6878">2041</p>
-<p style="margin: 0; font-size: 12px; color: #5E6878">2047</p>
-<p style="margin: 0; font-size: 12px; color: #5E6878">2053</p>
-</div>
-</div>
-</section>
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px">
-<section style="background: #FFFFFF; border: 1px solid #DDE3EB; border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #0A2540">Scenarios, base debt held</h2>
-<div style="overflow-x: auto">
-<table class="t">
-<tr><th>Case</th><th class="n">Min DSCR</th><th class="n">Equity IRR</th><th class="n">Lock-up qtrs</th><th class="n">Cure, USD m</th></tr>
-<tr><td>Base</td><td class="n">1.26x</td><td class="n">7.0%</td><td class="n">0</td><td class="n">0.0</td></tr>
-<tr><td>Upside</td><td class="n">1.30x</td><td class="n">10.6%</td><td class="n">0</td><td class="n">0.0</td></tr>
-<tr><td>Downside</td><td class="n">1.03x</td><td class="n">−1.1%</td><td class="n">42</td><td class="n">0.0</td></tr>
-<tr><td>Severe downside</td><td class="n">0.78x</td><td class="n">n/a</td><td class="n">88</td><td class="n">50.0</td></tr>
-</table>
-</div>
-<p style="margin: 0; font-size: 12px; line-height: 1.5">Lock-up below 1.10x, default below 1.05x. Debt covers 1.00x with a 14.6% generation shortfall or a 52% opex increase.</p>
-</section>
-
-<section style="background: #FFFFFF; border: 1px solid #DDE3EB; border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #0A2540">What moves equity IRR (pp)</h2>
-<div style="display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{risks}}" as="r" hint-placeholder-count="6">
-<div style="display: flex; align-items: center; gap: 10px">
-<p style="margin: 0; flex: 0 0 170px; font-size: 13px; color: #0A2540">{{r.label}}</p>
-<div style="flex: 1; height: 18px; background: #EEF2F7; border-radius: 4px; overflow: hidden"><div style="height: 18px; width: {{r.w}}; background: #4D7AB5"></div></div>
-<p style="margin: 0; flex: 0 0 64px; text-align: right; font-size: 13px; font-weight: 600; color: #0A2540">{{r.pp}}</p>
-</div>
-</sc-for>
-</div>
-</section>
-</div>
-
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px">
-<section style="background: #FFFFFF; border: 1px solid #DDE3EB; border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #0A2540">Sources and uses, USD 675.3m</h2>
-<div style="display: flex; height: 36px; border-radius: 3px; overflow: hidden">
-<div style="width: 80%; background: #0A2540; display: flex; align-items: center; padding: 0 10px"><p style="margin: 0; font-size: 13px; font-weight: 600; color: #FFFFFF">Senior debt 540.2</p></div>
-<div style="width: 20%; background: #A9C1E0; display: flex; align-items: center; padding: 0 8px"><p style="margin: 0; font-size: 13px; font-weight: 600; color: #0A2540">Equity 135.1</p></div>
-</div>
-<div style="overflow-x: auto">
-<table class="t">
-<tr><th>Use</th><th class="n">USD m</th></tr>
-<tr><td>EPC contract and contingency</td><td class="n">561.6</td></tr>
-<tr><td>Development, grid, land</td><td class="n">49.0</td></tr>
-<tr><td>Financing costs (IDC 22.1, fees 9.2, ECA premium 6.5)</td><td class="n">37.8</td></tr>
-<tr><td>Initial DSRA and working capital</td><td class="n">26.9</td></tr>
-</table>
-</div>
-</section>
-
-<section style="background: #FFFFFF; border: 1px solid #DDE3EB; border-radius: 4px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
-<h2 style="margin: 0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 18px; font-weight: 600; color: #0A2540">Syndication (illustrative)</h2>
-<div style="display: flex; height: 36px; border-radius: 3px; overflow: hidden">
-<div style="width: 50%; background: #0A2540; display: flex; align-items: center; padding: 0 10px"><p style="margin: 0; font-size: 13px; font-weight: 600; color: #FFFFFF">Commercial 50%</p></div>
-<div style="width: 30%; background: #4D7AB5; display: flex; align-items: center; padding: 0 10px"><p style="margin: 0; font-size: 13px; font-weight: 600; color: #FFFFFF">ECA 30%</p></div>
-<div style="width: 20%; background: #A9C1E0; display: flex; align-items: center; padding: 0 8px"><p style="margin: 0; font-size: 13px; font-weight: 600; color: #0A2540">Islamic 20%</p></div>
-</div>
-<div style="overflow-x: auto">
-<table class="t">
-<tr><th>Group</th><th class="n">Arrangers</th><th class="n">Participants</th><th class="n">Hold, USD m</th><th class="n">Fees, USD m</th></tr>
-<tr><td>Commercial banks</td><td class="n">4</td><td class="n">5</td><td class="n">270.1</td><td class="n">3.27</td></tr>
-<tr><td>ECA-covered</td><td class="n">2</td><td class="n">0</td><td class="n">162.1</td><td class="n">2.13</td></tr>
-<tr><td>Islamic (Ijara)</td><td class="n">3</td><td class="n">2</td><td class="n">108.0</td><td class="n">1.35</td></tr>
-</table>
-</div>
-<p style="margin: 0; font-size: 12px; line-height: 1.5">Upfront fee 1.25% (USD 6.75m). Lender names are generic.</p>
-</section>
-</div>
-
-<p style="margin: 0; padding: 12px 0 8px; border-top: 1px solid #D0D7E1; font-size: 12px; line-height: 1.5; color: #5E6878">Hypothetical project. Figures are the model's base case on illustrative assumptions benchmarked to public data, not transaction terms.</p>
-</main>
+</section></div>
+<div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0 8px; border-top: 1px solid #D0D7E1"><p style="margin: 0; font-size: 11px; line-height: 1.5; color: #5E6878">Source: Project model outputs on illustrative assumptions benchmarked to public data (source register) · hypothetical project, not transaction terms</p><p style="margin: 0; font-size: 11px; color: #5E6878; white-space: nowrap">For discussion purposes only</p></div></main>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1310}}'>
 class Component extends DCLogic {
 renderVals() {
-// Base case annual CFADS and debt service, 2029-2053 (USD m), from pfmodel run_model().annual
-const cfads = [54.95,54.51,53.89,53.35,52.82,52.28,51.74,51.19,49.99,48.92,47.97,49.29,49.50,48.91,47.30,46.61,45.96,45.28,44.61,43.94,43.27,42.59,41.90,41.21,42.85];
-const ds = [43.47,43.12,42.63,42.21,41.78,41.35,40.93,40.50,39.54,38.70,37.95,38.99,39.16,38.69,37.42,36.87,36.36,35.82,35.29,34.76,34.23,33.69,33.15,0,0];
-const px = (v) => (v / 56 * 210).toFixed(1) + 'px';
-const risks = [['Tariff −10%', 5.13], ['Capex +15%', 4.21], ['Generation −7%', 3.51], ['Curtailment 5%', 2.48], ['Opex +20%', 1.88], ['Degradation 0.8%/yr', 1.73]];
-return {
-kpis: [
-{ label: 'Senior debt', value: 'USD 540m', sub: '80% gearing · cap binds' },
-{ label: 'Min DSCR', value: '1.26x', sub: 'Target 1.20x · lock-up 1.10x' },
-{ label: 'LLCR / PLCR', value: '1.26x', sub: 'PLCR 1.31x at COD' },
-{ label: 'Equity IRR', value: '6.97%', sub: 'Hurdle 8.00% · 2.51x' },
-{ label: 'Equity NPV at 8%', value: 'USD −12.8m', sub: 'Below hurdle' },
-{ label: 'Payback', value: '14.75 yrs', sub: 'From financial close' }
-],
-years: cfads.map((c, i) => ({ dsH: px(ds[i]), headH: px(c - ds[i]) })),
-risks: risks.map(([label, v]) => ({ label, pp: '−' + v.toFixed(2), w: (v / 5.13 * 100).toFixed(0) + '%' }))
-};
+return { accent: this.props.accent ?? '#A9C1E0' };
 }
 }
 </script>
