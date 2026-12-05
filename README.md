@@ -72,9 +72,22 @@ r.annual   # annual reporting view
 | 10 | Financing structure recommendation | `outputs/financing_structure_recommendation.md` |
 | 11 | Presentation | `outputs/project_finance_presentation.pptx` (+ `.pdf`) |
 | 12 | Technical documentation | `docs/methodology.md`, `docs/architecture.md`, `docs/data_dictionary.md` |
+| 13 | Web slide deck, one-page credit summary and dashboard redesign | `design/` (see below) |
 
 The memos and deck are generated from the model run, so every figure in them traces back to an input. `build_outputs.py`
 does not create the PDF. That copy was exported from the `.pptx` with Microsoft PowerPoint.
+
+## Presentation design
+
+`design/` holds a second presentation layer in the same navy and blue palette as the Excel, PowerPoint and dashboard:
+
+- `design/slides/project/`: a 16-slide web deck (one HTML file per slide plus a shared `deck.css`).
+  `design/gen_deck.py` regenerates every slide from the live model:
+  `PYTHONPATH=. python design/gen_deck.py design/slides`. Previews are in `design/preview/`.
+- `design/canvas/project/`: a one-page credit summary (`Main.dc.html`) and a dashboard redesign mock-up (`Dashboard.dc.html`).
+  The figures in both are copied from the base case.
+
+![Deck preview](design/preview/deck_slides_1.png)
 
 ## Repository structure
 
@@ -102,6 +115,7 @@ gcc-project-finance-model/
 ├── app/dashboard.py            Streamlit + Plotly dashboard
 ├── tests/                      pytest suite
 ├── docs/                       methodology, architecture, data dictionary, registers, screenshots
+├── design/                     web slide deck, credit one-pager, dashboard redesign
 ├── outputs/                    generated deliverables
 └── build_outputs.py            regenerates outputs/ and the registers
 ```

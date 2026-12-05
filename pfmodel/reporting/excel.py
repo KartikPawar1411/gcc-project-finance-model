@@ -17,13 +17,13 @@ from ..assumptions import SOURCES, register_rows
 from ..checks import run_checks
 from ..syndication import lender_groups, syndicate
 
-NAVY, GREY = "#1F3864", "#F2F2F2"
+NAVY, GREY = "#0A2540", "#EEF2F7"
 
 
 def _fmt(wb):
     f = {}
     f["title"] = wb.add_format({"bold": True, "font_size": 16, "font_color": NAVY})
-    f["sub"] = wb.add_format({"italic": True, "font_color": "#7F7F7F"})
+    f["sub"] = wb.add_format({"italic": True, "font_color": "#5E6878"})
     f["hdr"] = wb.add_format({"bold": True, "font_color": "white", "bg_color": NAVY, "border": 1, "text_wrap": True,
                               "valign": "vcenter"})
     f["sec"] = wb.add_format({"bold": True, "bg_color": GREY})

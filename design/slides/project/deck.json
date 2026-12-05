@@ -1,0 +1,67 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T11:07:56Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Project Rimal Solar PV IPP - Project Finance Deck",
+ "order": [
+  "cover",
+  "summary",
+  "market",
+  "sources",
+  "operations",
+  "sculpting",
+  "coverage",
+  "sizing",
+  "returns",
+  "scenarios",
+  "tornado",
+  "sensitivity",
+  "structures",
+  "syndication",
+  "recommendations",
+  "method"
+ ],
+ "cover": "cover",
+ "sections": {
+  "s1": {
+   "description": "Deal at a glance and market context",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Funding, operations and debt coverage",
+   "start": "sources"
+  },
+  "s3": {
+   "description": "Debt sizing and sponsor returns",
+   "start": "sizing"
+  },
+  "s4": {
+   "description": "Scenarios, risk ranking and sensitivities",
+   "start": "scenarios"
+  },
+  "s5": {
+   "description": "Financing structure and syndication",
+   "start": "structures"
+  },
+  "s6": {
+   "description": "Recommendations and method",
+   "start": "recommendations"
+  }
+ },
+ "faces": {
+  "plex": {
+   "family": "IBM Plex Sans",
+   "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+  }
+ },
+ "designSystems": []
+}

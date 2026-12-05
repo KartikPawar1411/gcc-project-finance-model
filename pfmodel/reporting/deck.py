@@ -13,7 +13,8 @@ from pptx.util import Inches, Pt
 from ..syndication import lender_groups, syndicate
 from .memos import pct, usd, x
 
-NAVY, TEAL, GREY, RED = RGBColor(0x1F, 0x38, 0x64), RGBColor(0x2E, 0x75, 0xB6), RGBColor(0x59, 0x59, 0x59), RGBColor(0xC0, 0x39, 0x2B)
+# Corporate palette shared across the portfolio: navy, corporate blue, slate grey, muted red for breaches
+NAVY, TEAL, GREY, RED = RGBColor(0x0A, 0x25, 0x40), RGBColor(0x1F, 0x5A, 0xA6), RGBColor(0x5E, 0x68, 0x78), RGBColor(0xB4, 0x23, 0x18)
 
 
 def _slide(prs, title, subtitle=None):
@@ -65,7 +66,7 @@ def _chart(s, kind, cats, series, left, top, width, height, title=None, number_f
         ch.value_axis.has_major_gridlines = False
     except (AttributeError, ValueError):
         pass
-    palette = [NAVY, TEAL, RGBColor(0xA9, 0xC4, 0xE0), RED]
+    palette = [NAVY, TEAL, RGBColor(0xA9, 0xC1, 0xE0), RED]
     if kind == XL_CHART_TYPE.PIE:
         for i, pt in enumerate(ch.series[0].points):
             pt.format.fill.solid(); pt.format.fill.fore_color.rgb = palette[i % 4]
@@ -109,7 +110,7 @@ def build_deck(an, path):
     for line in [f"{a.capacity_mwac:,.0f} MWac utility-scale solar PV | {a.country} | {a.ppa_term_years}-year PPA",
                  "Project finance model, debt sizing and credit analysis",
                  "Hypothetical case for training and demonstration - not an actual transaction"]:
-        p = tf.add_paragraph(); p.text = line; p.font.size = Pt(18); p.font.color.rgb = RGBColor(0xD9, 0xE2, 0xF3)
+        p = tf.add_paragraph(); p.text = line; p.font.size = Pt(18); p.font.color.rgb = RGBColor(0xC9, 0xD7, 0xEA)
 
     s = _slide(prs, "Executive summary")
     _bullets(s, [

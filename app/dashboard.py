@@ -19,7 +19,7 @@ from pfmodel.scenarios import scenario_table, tornado
 from pfmodel.sensitivity import debt_sizing_engine, standard_tables
 
 st.set_page_config(page_title="GCC Solar PF Model", layout="wide")
-NAVY, TEAL, LIGHT, RED = "#1F3864", "#2E75B6", "#A9C4E0", "#C0392B"
+NAVY, TEAL, LIGHT, RED = "#0A2540", "#1F5AA6", "#A9C1E0", "#B42318"
 
 # ---------------- inputs ----------------
 sb = st.sidebar
